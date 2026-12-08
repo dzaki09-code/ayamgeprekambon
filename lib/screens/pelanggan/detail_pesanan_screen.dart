@@ -163,7 +163,7 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
                             child: Icon(Icons.store, color: AppColors.maroon),
                           ),
                           title: Text(
-                            'Ayam Geprek Ambon - Sudirman',
+                            'Geprek Ambon - Sudirman',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,

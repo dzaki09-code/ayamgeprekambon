@@ -184,7 +184,7 @@ class _SplashScreenState extends State<SplashScreen>
                     child: Column(
                       children: [
                         const Text(
-                          'AYAM GEPREK AMBON',
+                          'GEPREK AMBON',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: AppColors.white,

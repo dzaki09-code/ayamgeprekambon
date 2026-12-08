@@ -271,7 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 22),
 
-                      // 7. Kartu Tentang Ayam Geprek Ambon
+                      // 7. Kartu Tentang Geprek Ambon
                       _buildTentangCard(),
                     ],
                   ),
@@ -299,7 +299,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Ayam Geprek Ambon',
+                      'Geprek Ambon',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -595,7 +595,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Tentang Ayam Geprek Ambon',
+                    'Tentang Geprek Ambon',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,

@@ -184,7 +184,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
             ),
             Text(
-              'Ayam Geprek Ambon',
+              'Geprek Ambon',
               style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
             ),
           ],

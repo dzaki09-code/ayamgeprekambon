@@ -119,7 +119,7 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
-                              'Ayam Geprek Ambon',
+                              'Geprek Ambon',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w800,

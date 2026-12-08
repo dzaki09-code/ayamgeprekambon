@@ -117,7 +117,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               const SizedBox(height: 6),
               const Text(
-                'Bergabung bersama ribuan pelanggan dan mitra\nAyam Geprek Ambon',
+                'Bergabung bersama ribuan pelanggan dan mitra\nGeprek Ambon',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,
@@ -339,7 +339,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                TextSpan(text: ' Ayam Geprek Ambon.'),
+                                TextSpan(text: ' Geprek Ambon.'),
                               ],
                             ),
                           ),

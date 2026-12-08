@@ -147,7 +147,7 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
         namaMenu: namaCtrl.text.trim(),
         kategori: kategori,
         deskripsi: deskripsiCtrl.text.trim().isEmpty
-            ? 'Menu spesial Ayam Geprek Ambon.'
+            ? 'Menu spesial Geprek Ambon.'
             : deskripsiCtrl.text.trim(),
         harga: harga,
         hargaCoret: menuEdit?.hargaCoret,
@@ -213,7 +213,7 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
             ),
             Text(
-              'Ayam Geprek Ambon',
+              'Geprek Ambon',
               style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
             ),
           ],

@@ -100,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
               // Judul & Subjudul
               const Text(
-                'Ayam Geprek Ambon',
+                'Geprek Ambon',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
@@ -109,7 +109,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 6),
               const Text(
-                'Pedas nikmat, renyah mantap khas Ayam Geprek Ambon',
+                'Pedas nikmat, renyah mantap khas Geprek Ambon',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,

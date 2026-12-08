@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
-/// Komponen logo bulat Ayam Geprek Ambon yang digambar presisi sesuai desain Figma:
-/// Ring putih & emas, ring merah bertuliskan AYAM GEPREK / AMBON,
+/// Komponen logo bulat Geprek Ambon yang digambar presisi sesuai desain Figma:
+/// Ring putih & emas, ring merah bertuliskan GEPREK / AMBON,
 /// dan lingkaran tengah putih berisi cabai berapi + tulisan MIE PEDAS.
 class LogoWidget extends StatelessWidget {
   final double size;
@@ -60,7 +60,7 @@ class _LogoAyamGeprekPainter extends CustomPainter {
       Paint()..color = const Color(0xFFF59E0B),
     );
 
-    // 4. Ring merah utama tempat teks AYAM GEPREK & AMBON
+    // 4. Ring merah utama tempat teks GEPREK & AMBON
     canvas.drawCircle(
       center,
       r * 0.84,
@@ -90,7 +90,7 @@ class _LogoAyamGeprekPainter extends CustomPainter {
         canvas: canvas,
         center: center,
         radius: r * 0.69,
-        text: 'AYAM GEPREK',
+        text: 'GEPREK',
         startAngle: -math.pi * 0.83,
         sweepAngle: math.pi * 0.66,
         fontSize: r * 0.165,

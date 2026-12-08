@@ -143,7 +143,7 @@ class _KatalogMenuScreenState extends State<KatalogMenuScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Ayam Geprek Ambon',
+                              'Geprek Ambon',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w800,

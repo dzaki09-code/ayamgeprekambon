@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Kumpulan warna utama aplikasi Ayam Geprek Ambon sesuai desain Figma.
+/// Kumpulan warna utama aplikasi Geprek Ambon sesuai desain Figma.
 /// Tema dominan: Maroon / Merah Tua dan Putih.
 class AppColors {
   // Warna utama merek (Maroon)

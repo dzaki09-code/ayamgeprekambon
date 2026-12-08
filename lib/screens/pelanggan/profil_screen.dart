@@ -310,7 +310,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
               const SizedBox(height: 14),
               const Center(
                 child: Text(
-                  'Ayam Geprek Ambon v1.0.0',
+                  'Geprek Ambon v1.0.0',
                   style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                 ),
               ),
