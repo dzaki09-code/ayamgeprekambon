@@ -312,34 +312,7 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
       ),
     );
 
-<<<<<<< HEAD
-    if (simpan == true && namaCtrl.text.trim().isNotEmpty) {
-      final int harga = int.tryParse(hargaCtrl.text.trim()) ?? 15000;
-      final int stok = int.tryParse(stokCtrl.text.trim()) ?? 0;
-
-      final model = MenuModel(
-        id: menuEdit?.id,
-        namaMenu: namaCtrl.text.trim(),
-        kategori: kategori,
-        deskripsi: deskripsiCtrl.text.trim().isEmpty
-            ? 'Menu spesial Geprek Ambon.'
-            : deskripsiCtrl.text.trim(),
-        harga: harga,
-        hargaCoret: menuEdit?.hargaCoret,
-        stokPorsi: stok,
-        tersedia: stok > 0,
-        isTerlaris: isTerlaris,
-        rating: menuEdit?.rating ?? 4.8,
-      );
-
-      if (menuEdit == null) {
-        await DatabaseHelper.instance.insertMenu(model);
-      } else {
-        await DatabaseHelper.instance.updateMenu(model);
-      }
-=======
     if (simpan == true) {
->>>>>>> dzaki
       _muatMenu();
     }
   }
@@ -391,7 +364,7 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
             ),
             Text(
-              'Geprek Ambon',
+              'Ayam Geprek Ambon',
               style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
             ),
           ],

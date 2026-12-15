@@ -87,29 +87,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
               // Judul & Badge Admin
               const Text(
-                'Geprek Ambon',
+                'Ayam Geprek Ambon',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
                 ),
               ),
-<<<<<<< HEAD
-              const SizedBox(height: 6),
-              const Text(
-                'Pedas nikmat, renyah mantap khas Geprek Ambon',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Tab Switcher: Masuk | Daftar
-=======
               const SizedBox(height: 8),
->>>>>>> dzaki
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
