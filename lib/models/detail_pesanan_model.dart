@@ -7,6 +7,7 @@ class DetailPesananModel {
   final int jumlah;
   final String levelPedas;
   final String jenisSambal;
+  final bool sambalDipisah;
   final String topping;
   final String catatan;
   final int hargaSatuan;
@@ -20,6 +21,7 @@ class DetailPesananModel {
     required this.jumlah,
     required this.levelPedas,
     required this.jenisSambal,
+    this.sambalDipisah = false,
     this.topping = '',
     this.catatan = '',
     required this.hargaSatuan,
@@ -55,6 +57,24 @@ class DetailPesananModel {
       catatan: (map['catatan'] as String?) ?? '',
       hargaSatuan: map['harga_satuan'] as int,
       subtotal: map['subtotal'] as int,
+    );
+  }
+
+  /// Mengubah data JSON dari tabel `detail_pesanan` Supabase.
+  factory DetailPesananModel.fromSupabase(Map<String, dynamic> map) {
+    return DetailPesananModel(
+      id: (map['id'] as num?)?.toInt(),
+      pesananId: (map['pesanan_id'] as num?)?.toInt() ?? 0,
+      menuId: (map['menu_id'] as num?)?.toInt() ?? 0,
+      namaMenu: (map['nama_menu'] as String?) ?? '',
+      jumlah: (map['jumlah'] as num?)?.toInt() ?? 1,
+      levelPedas: (map['level_pedas'] as String?) ?? 'Sedang',
+      jenisSambal: (map['jenis_sambal'] as String?) ?? 'Sambal Bawang',
+      sambalDipisah: (map['sambal_dipisah'] as bool?) ?? false,
+      topping: (map['topping'] as String?) ?? '',
+      catatan: (map['catatan'] as String?) ?? '',
+      hargaSatuan: (map['harga_satuan'] as num?)?.toInt() ?? 0,
+      subtotal: (map['subtotal'] as num?)?.toInt() ?? 0,
     );
   }
 }

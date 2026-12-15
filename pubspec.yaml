@@ -30,15 +30,17 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  sqflite: ^2.4.1
-  path: ^1.9.0
-
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
 
   material_ui: any
+<<<<<<< HEAD
   sqflite_common_ffi_web: ^1.3.2
+=======
+  supabase_flutter: ^2.18.5
+  image_picker: ^1.2.4
+>>>>>>> dzaki
 dev_dependencies:
   flutter_test:
     sdk: flutter

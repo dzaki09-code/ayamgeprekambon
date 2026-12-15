@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../database/database_helper.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
 import '../widgets/logo_widget.dart';
@@ -110,11 +109,8 @@ class _SplashScreenState extends State<SplashScreen>
     _entranceController.forward();
     _pulseController.repeat(reverse: true);
 
-    // Jalankan inisialisasi database dan animasi progress 0% -> 100% secara bersamaan
-    await Future.wait([
-      DatabaseHelper.instance.database,
-      _progressController.forward().orCancel.catchError((_) {}),
-    ]);
+    // Jalankan animasi progress 0% -> 100%
+    await _progressController.forward().orCancel.catchError((_) {});
 
     // Jeda singkat 250ms di 100% agar user sempat melihat loading penuh
     await Future.delayed(const Duration(milliseconds: 250));

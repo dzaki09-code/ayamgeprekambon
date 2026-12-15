@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../database/database_helper.dart';
+import '../../config/supabase_config.dart';
 import '../../models/menu_model.dart';
+import '../../services/supabase_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/formatters.dart';
 
@@ -44,18 +48,29 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
   }
 
   Future<void> _muatMenu() async {
-    final semua = await DatabaseHelper.instance.getAllMenu();
-    final tampil = await DatabaseHelper.instance.getAllMenu(
-      kategori: _kategoriAktif,
-      keyword: _searchController.text,
-    );
+    try {
+      final semua = await SupabaseService.instance.getAllMenu();
+      final tampil = await SupabaseService.instance.getAllMenu(
+        kategori: _kategoriAktif,
+        keyword: _searchController.text,
+      );
 
-    if (!mounted) return;
-    setState(() {
-      _semuaMenu = semua;
-      _menuTampil = tampil;
-      _sedangMemuat = false;
-    });
+      if (!mounted) return;
+      setState(() {
+        _semuaMenu = semua;
+        _menuTampil = tampil;
+        _sedangMemuat = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _sedangMemuat = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal memuat menu: $e'),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+    }
   }
 
   Future<void> _bukaFormMenu({MenuModel? menuEdit}) async {
@@ -66,78 +81,238 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
         TextEditingController(text: menuEdit?.harga.toString() ?? '');
     final stokCtrl =
         TextEditingController(text: menuEdit?.stokPorsi.toString() ?? '20');
-    String kategori = menuEdit?.kategori ?? 'Paket Ayam';
+    String kategori = _kategoriList.contains(menuEdit?.kategori)
+        ? menuEdit!.kategori
+        : 'Paket Ayam';
     bool isTerlaris = menuEdit?.isTerlaris ?? false;
+    bool tersedia = menuEdit?.tersedia ?? true;
+    XFile? pickedImage;
+    Uint8List? previewBytes;
+    bool sedangSimpan = false;
 
     final simpan = await showDialog<bool>(
       context: context,
+      barrierDismissible: false,
       builder: (_) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(menuEdit == null ? 'Tambah Menu Baru' : 'Edit Menu'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: namaCtrl,
-                  decoration: const InputDecoration(labelText: 'Nama Menu'),
-                ),
-                const SizedBox(height: 10),
-                DropdownButtonFormField<String>(
-                  initialValue: kategori,
-                  decoration: const InputDecoration(labelText: 'Kategori'),
-                  items: _kategoriList
-                      .where((k) => k != 'Semua')
-                      .map((k) => DropdownMenuItem(value: k, child: Text(k)))
-                      .toList(),
-                  onChanged: (val) {
-                    if (val != null) setDialogState(() => kategori = val);
-                  },
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: hargaCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Harga (Rp)'),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: stokCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Stok Porsi'),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: deskripsiCtrl,
-                  maxLines: 2,
-                  decoration: const InputDecoration(labelText: 'Deskripsi'),
-                ),
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Tampilkan di Menu Terlaris'),
-                  value: isTerlaris,
-                  activeColor: AppColors.maroon,
-                  onChanged: (val) =>
-                      setDialogState(() => isTerlaris = val ?? false),
-                ),
-              ],
+        builder: (context, setDialogState) {
+          Future<void> pilihFoto(ImageSource source) async {
+            final XFile? file = await ImagePicker().pickImage(
+              source: source,
+              imageQuality: 80,
+              maxWidth: 1024,
+            );
+            if (file == null) return;
+            final bytes = await file.readAsBytes();
+            setDialogState(() {
+              pickedImage = file;
+              previewBytes = bytes;
+            });
+          }
+
+          return AlertDialog(
+            title: Text(menuEdit == null ? 'Tambah Menu Baru' : 'Edit Menu'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Preview Foto Menu
+                  Container(
+                    width: double.infinity,
+                    height: 130,
+                    decoration: BoxDecoration(
+                      color: AppColors.inputFill,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: previewBytes != null
+                        ? Image.memory(previewBytes!, fit: BoxFit.cover)
+                        : (menuEdit?.gambarUrl != null &&
+                                menuEdit!.gambarUrl!.isNotEmpty)
+                            ? Image.network(
+                                menuEdit.gambarUrl!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => const Center(
+                                  child: Icon(
+                                    Icons.restaurant,
+                                    size: 40,
+                                    color: AppColors.maroon,
+                                  ),
+                                ),
+                              )
+                            : const Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.add_photo_alternate_outlined,
+                                    size: 36,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                  SizedBox(height: 4),
+                                  Text(
+                                    'Belum ada foto menu',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => pilihFoto(ImageSource.gallery),
+                          icon: const Icon(Icons.photo_library_outlined, size: 16),
+                          label: const Text('Galeri', style: TextStyle(fontSize: 12)),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 36),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => pilihFoto(ImageSource.camera),
+                          icon: const Icon(Icons.camera_alt_outlined, size: 16),
+                          label: const Text('Kamera', style: TextStyle(fontSize: 12)),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 36),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: namaCtrl,
+                    decoration: const InputDecoration(labelText: 'Nama Menu'),
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    initialValue: kategori,
+                    decoration: const InputDecoration(labelText: 'Kategori'),
+                    items: _kategoriList
+                        .where((k) => k != 'Semua')
+                        .map((k) => DropdownMenuItem(value: k, child: Text(k)))
+                        .toList(),
+                    onChanged: (val) {
+                      if (val != null) setDialogState(() => kategori = val);
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: hargaCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Harga (Rp)'),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: stokCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Stok Porsi'),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: deskripsiCtrl,
+                    maxLines: 2,
+                    decoration: const InputDecoration(labelText: 'Deskripsi'),
+                  ),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Tampilkan di Menu Terlaris'),
+                    value: isTerlaris,
+                    activeColor: AppColors.maroon,
+                    onChanged: (val) =>
+                        setDialogState(() => isTerlaris = val ?? false),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Menu Tersedia'),
+                    value: tersedia,
+                    activeThumbColor: AppColors.maroon,
+                    onChanged: (val) => setDialogState(() => tersedia = val),
+                  ),
+                ],
+              ),
             ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Batal'),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context, true),
-              style: ElevatedButton.styleFrom(minimumSize: const Size(90, 40)),
-              child: const Text('Simpan'),
-            ),
-          ],
-        ),
+            actions: [
+              TextButton(
+                onPressed: sedangSimpan ? null : () => Navigator.pop(context, false),
+                child: const Text('Batal'),
+              ),
+              ElevatedButton(
+                onPressed: sedangSimpan
+                    ? null
+                    : () async {
+                        if (namaCtrl.text.trim().isEmpty) return;
+                        setDialogState(() => sedangSimpan = true);
+                        try {
+                          String? gambarUrl = menuEdit?.gambarUrl;
+                          if (pickedImage != null && SupabaseConfig.isConfigured) {
+                            gambarUrl = await SupabaseService.instance
+                                .uploadMenuImage(pickedImage!);
+                          }
+                          final int harga =
+                              int.tryParse(hargaCtrl.text.trim()) ?? 15000;
+                          final int stok =
+                              int.tryParse(stokCtrl.text.trim()) ?? 0;
+
+                          final model = MenuModel(
+                            id: menuEdit?.id,
+                            namaMenu: namaCtrl.text.trim(),
+                            kategori: kategori,
+                            deskripsi: deskripsiCtrl.text.trim().isEmpty
+                                ? 'Menu spesial Ayam Geprek Ambon.'
+                                : deskripsiCtrl.text.trim(),
+                            harga: harga,
+                            hargaCoret: menuEdit?.hargaCoret,
+                            stokPorsi: stok,
+                            tersedia: tersedia && stok > 0,
+                            isTerlaris: isTerlaris,
+                            rating: menuEdit?.rating ?? 4.8,
+                            gambarUrl: gambarUrl,
+                          );
+
+                          if (menuEdit == null) {
+                            await SupabaseService.instance.insertMenu(model);
+                          } else {
+                            await SupabaseService.instance.updateMenu(model);
+                          }
+                          if (context.mounted) Navigator.pop(context, true);
+                        } catch (e) {
+                          setDialogState(() => sedangSimpan = false);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Gagal menyimpan menu: $e'),
+                                backgroundColor: AppColors.danger,
+                              ),
+                            );
+                          }
+                        }
+                      },
+                style: ElevatedButton.styleFrom(minimumSize: const Size(90, 40)),
+                child: sedangSimpan
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.white,
+                        ),
+                      )
+                    : const Text('Simpan'),
+              ),
+            ],
+          );
+        },
       ),
     );
 
+<<<<<<< HEAD
     if (simpan == true && namaCtrl.text.trim().isNotEmpty) {
       final int harga = int.tryParse(hargaCtrl.text.trim()) ?? 15000;
       final int stok = int.tryParse(stokCtrl.text.trim()) ?? 0;
@@ -162,6 +337,9 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
       } else {
         await DatabaseHelper.instance.updateMenu(model);
       }
+=======
+    if (simpan == true) {
+>>>>>>> dzaki
       _muatMenu();
     }
   }
@@ -189,8 +367,8 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
       ),
     );
 
-    if (konfirmasi == true) {
-      await DatabaseHelper.instance.deleteMenu(menu.id!);
+    if (konfirmasi == true && menu.id != null) {
+      await SupabaseService.instance.deleteMenu(menu.id!);
       _muatMenu();
     }
   }
@@ -323,10 +501,21 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
                                     color: AppColors.maroonSoft,
                                     borderRadius: BorderRadius.circular(10),
                                   ),
-                                  child: const Icon(
-                                    Icons.restaurant,
-                                    color: AppColors.maroon,
-                                  ),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: (menu.gambarUrl != null &&
+                                          menu.gambarUrl!.isNotEmpty)
+                                      ? Image.network(
+                                          menu.gambarUrl!,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, _, _) => const Icon(
+                                            Icons.restaurant,
+                                            color: AppColors.maroon,
+                                          ),
+                                        )
+                                      : const Icon(
+                                          Icons.restaurant,
+                                          color: AppColors.maroon,
+                                        ),
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
@@ -388,7 +577,7 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
                                     IconButton(
                                       onPressed: menu.stokPorsi > 0
                                           ? () async {
-                                              await DatabaseHelper.instance
+                                              await SupabaseService.instance
                                                   .updateStokMenu(
                                                 menu.id!,
                                                 menu.stokPorsi - 1,
@@ -420,7 +609,7 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
                                     ),
                                     IconButton(
                                       onPressed: () async {
-                                        await DatabaseHelper.instance
+                                        await SupabaseService.instance
                                             .updateStokMenu(
                                           menu.id!,
                                           menu.stokPorsi + 1,
@@ -455,7 +644,7 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
                                       value: menu.tersedia,
                                       activeThumbColor: AppColors.maroon,
                                       onChanged: (val) async {
-                                        await DatabaseHelper.instance
+                                        await SupabaseService.instance
                                             .toggleTersediaMenu(menu.id!, val);
                                         _muatMenu();
                                       },

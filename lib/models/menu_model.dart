@@ -10,6 +10,7 @@ class MenuModel {
   final bool tersedia;
   final bool isTerlaris;
   final double rating;
+  final String? gambarUrl;
 
   MenuModel({
     this.id,
@@ -22,6 +23,7 @@ class MenuModel {
     this.tersedia = true,
     this.isTerlaris = false,
     this.rating = 4.8,
+    this.gambarUrl,
   });
 
   /// Mengubah objek MenuModel menjadi Map untuk disimpan ke SQLite.
@@ -53,6 +55,40 @@ class MenuModel {
       tersedia: (map['tersedia'] as int) == 1,
       isTerlaris: (map['is_terlaris'] as int) == 1,
       rating: (map['rating'] as num).toDouble(),
+      gambarUrl: map['gambar_url'] as String?,
+    );
+  }
+
+  /// Mengubah objek MenuModel menjadi Map untuk disimpan ke Supabase.
+  Map<String, dynamic> toSupabaseMap() {
+    return {
+      'nama_menu': namaMenu,
+      'kategori': kategori,
+      'deskripsi': deskripsi,
+      'harga': harga,
+      'harga_coret': hargaCoret,
+      'stok_porsi': stokPorsi,
+      'tersedia': tersedia,
+      'is_terlaris': isTerlaris,
+      'rating': rating,
+      'gambar_url': gambarUrl,
+    };
+  }
+
+  /// Mengubah data JSON dari Supabase menjadi objek MenuModel.
+  factory MenuModel.fromSupabase(Map<String, dynamic> map) {
+    return MenuModel(
+      id: (map['id'] as num?)?.toInt(),
+      namaMenu: (map['nama_menu'] as String?) ?? '',
+      kategori: (map['kategori'] as String?) ?? 'Paket Ayam',
+      deskripsi: (map['deskripsi'] as String?) ?? '',
+      harga: (map['harga'] as num?)?.toInt() ?? 0,
+      hargaCoret: (map['harga_coret'] as num?)?.toInt(),
+      stokPorsi: (map['stok_porsi'] as num?)?.toInt() ?? 0,
+      tersedia: (map['tersedia'] as bool?) ?? true,
+      isTerlaris: (map['is_terlaris'] as bool?) ?? false,
+      rating: (map['rating'] as num?)?.toDouble() ?? 4.8,
+      gambarUrl: map['gambar_url'] as String?,
     );
   }
 }
