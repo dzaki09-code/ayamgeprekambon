@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../database/database_helper.dart';
+import '../../config/supabase_config.dart';
 import '../../models/pesanan_model.dart';
 import '../../models/user_model.dart';
+import '../../services/supabase_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/formatters.dart';
 import '../login_screen.dart';
@@ -106,7 +107,7 @@ class _LaporanAdminTabState extends State<_LaporanAdminTab> {
   }
 
   Future<void> _muatLaporan() async {
-    final hasil = await DatabaseHelper.instance.getSemuaPesanan();
+    final hasil = await SupabaseService.instance.getSemuaPesanan();
     if (!mounted) return;
     setState(() {
       _semuaPesanan = hasil;
@@ -311,7 +312,11 @@ class _TokoAkunAdminTab extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             OutlinedButton.icon(
-              onPressed: () {
+              onPressed: () async {
+                if (SupabaseConfig.isConfigured) {
+                  await SupabaseService.instance.logout();
+                }
+                if (!context.mounted) return;
                 Navigator.pushAndRemoveUntil(
                   context,
                   MaterialPageRoute(builder: (_) => const LoginScreen()),

@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --color-maroon: #800018;
+  --color-maroon-dark: #4D000E;
+  --color-maroon-light: #A3152B;
+  --color-maroon-soft: #FCEEEF;
+  --color-gold: #FFC107;
+  --color-gold-dark: #E0A800;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}

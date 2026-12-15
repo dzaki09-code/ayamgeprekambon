@@ -1,10 +1,13 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
-import '../../database/database_helper.dart';
+import '../../config/supabase_config.dart';
 import '../../models/detail_pesanan_model.dart';
 import '../../models/menu_model.dart';
 import '../../models/pesanan_model.dart';
 import '../../models/user_model.dart';
+import '../../services/supabase_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/logo_widget.dart';
@@ -34,22 +37,33 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
   List<MenuModel> _stokKritis = [];
   Map<int, List<DetailPesananModel>> _detailMap = {};
   bool _sedangMemuat = true;
+  StreamSubscription<List<PesananModel>>? _pesananSub;
 
   @override
   void initState() {
     super.initState();
     _muatDashboard();
+    if (SupabaseConfig.isConfigured) {
+      _pesananSub = SupabaseService.instance.streamPesanan().listen((list) async {
+        await _muatDetailDanStok(list);
+      });
+    }
   }
 
-  Future<void> _muatDashboard() async {
-    final pesananList = await DatabaseHelper.instance.getSemuaPesanan();
-    final menuList = await DatabaseHelper.instance.getAllMenu();
+  @override
+  void dispose() {
+    _pesananSub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _muatDetailDanStok(List<PesananModel> pesananList) async {
+    final menuList = await SupabaseService.instance.getAllMenu();
 
     final Map<int, List<DetailPesananModel>> mapDetail = {};
     for (final p in pesananList) {
       if (p.id != null) {
         mapDetail[p.id!] =
-            await DatabaseHelper.instance.getDetailPesanan(p.id!);
+            await SupabaseService.instance.getDetailPesanan(p.id!);
       }
     }
 
@@ -62,8 +76,27 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
     });
   }
 
+  Future<void> _muatDashboard() async {
+    try {
+      final pesananList = await SupabaseService.instance.getSemuaPesanan();
+      await _muatDetailDanStok(pesananList);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _sedangMemuat = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal memuat dashboard: $e'),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+    }
+  }
+
   Future<void> _ubahStatusPesanan(int pesananId, String statusBaru) async {
-    await DatabaseHelper.instance.updateStatusPesanan(pesananId, statusBaru);
+    await SupabaseService.instance.updateStatusPesanan(pesananId, statusBaru);
+    if (statusBaru == 'Selesai') {
+      await SupabaseService.instance.konfirmasiPembayaran(pesananId, 'Lunas');
+    }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -76,6 +109,45 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
     _muatDashboard();
   }
 
+  Future<void> _konfirmasiBayarDana(int pesananId) async {
+    if (!SupabaseConfig.isConfigured) return;
+    await SupabaseService.instance.konfirmasiPembayaran(pesananId, 'Lunas');
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Pembayaran DANA dikonfirmasi Lunas!'),
+        backgroundColor: AppColors.success,
+      ),
+    );
+    _muatDashboard();
+  }
+
+  void _lihatBuktiBayar(String url) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Bukti Transfer DANA'),
+        content: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: Image.network(
+            url,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => const Padding(
+              padding: EdgeInsets.all(20),
+              child: Text('Gagal memuat gambar bukti transfer.'),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Tutup'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final int totalPenjualan = _semuaPesanan
@@ -86,6 +158,7 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
         .where((p) =>
             p.status == 'Menunggu' ||
             p.status == 'Dimasak' ||
+            p.status == 'Siap Diambil' ||
             p.status == 'Diantar')
         .length;
 
@@ -262,7 +335,9 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
                             const SizedBox(width: 8),
                             _buildStatusTab('Dimasak', 'Sedang Dimasak'),
                             const SizedBox(width: 8),
-                            _buildStatusTab('Diantar', 'Siap / Diantar'),
+                            _buildStatusTab('Siap Diambil', 'Siap Diambil'),
+                            const SizedBox(width: 8),
+                            _buildStatusTab('Diantar', 'Diantar'),
                             const SizedBox(width: 8),
                             _buildStatusTab('Selesai', 'Selesai'),
                           ],
@@ -379,6 +454,19 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
   Widget _buildOrderCard(PesananModel p) {
     final details = _detailMap[p.id] ?? [];
 
+    String infoPengambilan = p.metodePengambilan;
+    if (p.metodePengambilan == 'Dine-In' && p.nomorMeja != null) {
+      infoPengambilan = 'Dine-In • Meja ${p.nomorMeja}';
+    } else if (p.metodePengambilan == 'Take Away') {
+      infoPengambilan =
+          'Take Away${p.waktuAmbil != null ? ' • ${p.waktuAmbil}' : ''}';
+    } else if (p.metodePengambilan == 'Delivery') {
+      infoPengambilan =
+          'Delivery${p.areaPengantaran != null ? ' • ${p.areaPengantaran}' : ''}';
+    }
+
+    final bool isLunas = p.statusPembayaran == 'Lunas';
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
@@ -400,35 +488,98 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: AppColors.successSoft,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  p.metodePembayaran,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.success,
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isLunas
+                          ? AppColors.successSoft
+                          : AppColors.warningSoft,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      '${p.metodePembayaran} • ${p.statusPembayaran}',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: isLunas ? AppColors.success : AppColors.warning,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
             ],
           ),
           const SizedBox(height: 6),
           Text(
-            '${p.namaPemesan} • ${p.metodePengambilan}',
+            '${p.namaPemesan} • $infoPengambilan',
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
           ),
-          Text(
-            p.alamatPengiriman,
-            style: const TextStyle(
-              fontSize: 11,
-              color: AppColors.textSecondary,
+          if (p.noHp.isNotEmpty)
+            Text(
+              'No. HP/WA: ${p.noHp}',
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppColors.textSecondary,
+              ),
             ),
-          ),
+          if (p.metodePengambilan == 'Delivery' &&
+              p.alamatPengiriman.isNotEmpty)
+            Text(
+              '${p.alamatPengiriman}${p.patokan.isNotEmpty ? ' (Patokan: ${p.patokan})' : ''}',
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          if (p.metodePembayaran == 'COD' && p.catatanKembalian.isNotEmpty)
+            Text(
+              'Info Kembalian COD: ${p.catatanKembalian}',
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: AppColors.maroon,
+              ),
+            ),
+          if (p.metodePembayaran == 'DANA' &&
+              (p.buktiBayarUrl != null && p.buktiBayarUrl!.isNotEmpty)) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => _lihatBuktiBayar(p.buktiBayarUrl!),
+                  icon: const Icon(Icons.receipt_outlined, size: 15),
+                  label: const Text(
+                    'Lihat Bukti DANA',
+                    style: TextStyle(fontSize: 11),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 32),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                  ),
+                ),
+                if (!isLunas && p.id != null) ...[
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    onPressed: () => _konfirmasiBayarDana(p.id!),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.success,
+                      minimumSize: const Size(0, 32),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                    ),
+                    child: const Text(
+                      'Konfirmasi Lunas',
+                      style: TextStyle(fontSize: 11),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
           const Divider(height: 18),
           ...details.map(
             (d) => Padding(
@@ -438,7 +589,7 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      '${d.jumlah}x ${d.namaMenu} (${d.levelPedas})',
+                      '${d.jumlah}x ${d.namaMenu} (${d.levelPedas} - ${d.jenisSambal}${d.sambalDipisah ? ', Pisah' : ''})${d.topping.isNotEmpty ? ' + ${d.topping}' : ''}',
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -476,7 +627,7 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
           ),
           const SizedBox(height: 12),
 
-          // Tombol Aksi sesuai status
+          // Tombol Aksi sesuai status & tipe pesanan
           if (p.status == 'Menunggu')
             Row(
               children: [
@@ -503,14 +654,28 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
             )
           else if (p.status == 'Dimasak')
             ElevatedButton(
-              onPressed: () => _ubahStatusPesanan(p.id!, 'Diantar'),
+              onPressed: () {
+                if (p.metodePengambilan == 'Delivery') {
+                  _ubahStatusPesanan(p.id!, 'Diantar');
+                } else if (p.metodePengambilan == 'Take Away') {
+                  _ubahStatusPesanan(p.id!, 'Siap Diambil');
+                } else {
+                  _ubahStatusPesanan(p.id!, 'Selesai');
+                }
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.success,
                 minimumSize: const Size(double.infinity, 40),
               ),
-              child: const Text('Pesanan Siap Saji / Panggil Driver'),
+              child: Text(
+                p.metodePengambilan == 'Delivery'
+                    ? 'Kirim Pesanan (Diantar Kurir)'
+                    : p.metodePengambilan == 'Take Away'
+                        ? 'Tandai Siap Diambil'
+                        : 'Antar ke Meja & Selesai',
+              ),
             )
-          else if (p.status == 'Diantar')
+          else if (p.status == 'Siap Diambil' || p.status == 'Diantar')
             ElevatedButton(
               onPressed: () => _ubahStatusPesanan(p.id!, 'Selesai'),
               style: ElevatedButton.styleFrom(

@@ -1,16 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../database/database_helper.dart';
+import '../config/supabase_config.dart';
 import '../models/user_model.dart';
+import '../services/supabase_service.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
 import '../widgets/logo_widget.dart';
 import 'admin/admin_main_screen.dart';
-import 'pelanggan/pelanggan_main_screen.dart';
-import 'register_screen.dart';
 
-/// Layar Masuk (Login) sesuai desain Figma:
-/// Logo di atas, tab Masuk | Daftar, form email & password, tombol maroon, plus pintasan demo.
+/// Layar Masuk (Login) khusus Admin / Pemilik Toko Ayam Geprek Ambon.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -33,54 +31,43 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  /// Menjalankan proses login dengan mengecek data di SQLite.
+  /// Menjalankan proses login Admin menggunakan Supabase Auth.
   Future<void> _prosesLogin() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _sedangMemuat = true);
-
-    final UserModel? user = await DatabaseHelper.instance.loginUser(
-      _emailController.text,
-      _passwordController.text,
-    );
-
-    if (!mounted) return;
-    setState(() => _sedangMemuat = false);
-
-    if (user == null) {
+    if (!SupabaseConfig.isConfigured) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Email/Username atau password salah!'),
+          content: Text('Konfigurasi Supabase belum diisi di supabase_config.dart'),
           backgroundColor: AppColors.danger,
         ),
       );
       return;
     }
 
-    _arahkanSesuaiRole(user);
-  }
+    setState(() => _sedangMemuat = true);
 
-  /// Pintasan untuk memudahkan pengujian akun Pelanggan atau Admin Demo.
-  Future<void> _loginDemo(String email, String password) async {
-    _emailController.text = email;
-    _passwordController.text = password;
-    await _prosesLogin();
-  }
-
-  /// Mengarahkan pengguna ke halaman Pelanggan atau Admin setelah login berhasil.
-  void _arahkanSesuaiRole(UserModel user) {
-    if (user.role == 'admin') {
+    try {
+      final UserModel adminUser = await SupabaseService.instance.loginAdmin(
+        _emailController.text,
+        _passwordController.text,
+      );
+      if (!mounted) return;
+      setState(() => _sedangMemuat = false);
       Navigator.pushReplacement(
         context,
-        AppRoutes.fadeSlide(AdminMainScreen(user: user)),
+        AppRoutes.fadeSlide(AdminMainScreen(user: adminUser)),
       );
-      return;
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _sedangMemuat = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: AppColors.danger,
+        ),
+      );
     }
-
-    Navigator.pushReplacement(
-      context,
-      AppRoutes.fadeSlide(PelangganMainScreen(user: user)),
-    );
   }
 
   @override
@@ -92,13 +79,13 @@ class _LoginScreenState extends State<LoginScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
           child: Column(
             children: [
-              const SizedBox(height: 12),
-
-              // Logo bulat di bagian atas
-              const LogoWidget(size: 68),
               const SizedBox(height: 16),
 
-              // Judul & Subjudul
+              // Logo bulat di bagian atas
+              const LogoWidget(size: 72),
+              const SizedBox(height: 16),
+
+              // Judul & Badge Admin
               const Text(
                 'Ayam Geprek Ambon',
                 style: TextStyle(
@@ -107,74 +94,21 @@ class _LoginScreenState extends State<LoginScreen> {
                   color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 6),
-              const Text(
-                'Pedas nikmat, renyah mantap khas Ayam Geprek Ambon',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Tab Switcher: Masuk | Daftar
+              const SizedBox(height: 8),
               Container(
-                padding: const EdgeInsets.all(4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                 decoration: BoxDecoration(
-                  color: AppColors.inputFill,
-                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.maroonSoft,
+                  borderRadius: BorderRadius.circular(20),
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 11),
-                        decoration: BoxDecoration(
-                          color: AppColors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.05),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: const Text(
-                          'Masuk',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppColors.maroon,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {
-                          Navigator.pushReplacement(
-                            context,
-                            AppRoutes.fade(const RegisterScreen()),
-                          );
-                        },
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 11),
-                          child: Text(
-                            'Daftar',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                child: const Text(
+                  'Portal Admin & Pemilik Toko',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.maroon,
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
@@ -199,9 +133,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Label Email/Username
                       const Text(
-                        'Email atau Username',
+                        'Email Admin',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -213,7 +146,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
                         decoration: const InputDecoration(
-                          hintText: 'contoh@email.com atau nama',
+                          hintText: 'admin@geprekambon.com',
                           prefixIcon: Icon(
                             Icons.person_outline,
                             color: AppColors.textSecondary,
@@ -221,14 +154,13 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'Email atau username wajib diisi';
+                            return 'Email admin wajib diisi';
                           }
                           return null;
                         },
                       ),
                       const SizedBox(height: 16),
 
-                      // Label Password + Lupa Password?
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -245,7 +177,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text(
-                                    'Gunakan akun demo: budi@gmail.com (12345678)',
+                                    'Reset password melalui Supabase Dashboard -> Authentication -> Users.',
                                   ),
                                 ),
                               );
@@ -294,7 +226,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 22),
 
-                      // Tombol Utama Masuk
                       ElevatedButton(
                         onPressed: _sedangMemuat ? null : _prosesLogin,
                         child: _sedangMemuat
@@ -314,63 +245,45 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 20),
 
-              // Pintasan Demo untuk memudahkan pengujian Pelanggan & Admin
+              // Status Koneksi Supabase
               Container(
+                width: double.infinity,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.maroonSoft,
+                  color: SupabaseConfig.isConfigured
+                      ? AppColors.successSoft
+                      : AppColors.dangerSoft,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: AppColors.maroon.withValues(alpha: 0.2),
+                    color: (SupabaseConfig.isConfigured
+                            ? AppColors.success
+                            : AppColors.danger)
+                        .withValues(alpha: 0.25),
                   ),
                 ),
-                child: Column(
+                child: Row(
                   children: [
-                    const Text(
-                      'Akun Demo Siap Pakai (Database Lokal):',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.maroon,
-                      ),
+                    Icon(
+                      SupabaseConfig.isConfigured
+                          ? Icons.cloud_done_outlined
+                          : Icons.cloud_off_outlined,
+                      color: SupabaseConfig.isConfigured
+                          ? AppColors.success
+                          : AppColors.danger,
+                      size: 20,
                     ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () =>
-                                _loginDemo('budi@gmail.com', '12345678'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.maroon,
-                              side: const BorderSide(color: AppColors.maroon),
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                            ),
-                            child: const Text(
-                              'Demo Pelanggan',
-                              style: TextStyle(fontSize: 12),
-                            ),
-                          ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        SupabaseConfig.isConfigured
+                            ? 'Terhubung ke Supabase Online. Siap mengelola menu & pesanan.'
+                            : 'Supabase belum dikonfigurasi di lib/config/supabase_config.dart.',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () => _loginDemo(
-                              'admin@ayamgeprekambon.com',
-                              'admin123',
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.maroon,
-                              side: const BorderSide(color: AppColors.maroon),
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                            ),
-                            child: const Text(
-                              'Demo Admin',
-                              style: TextStyle(fontSize: 12),
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
