@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../database/database_helper.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
 import 'login_screen.dart';
@@ -86,10 +85,7 @@ class _SplashScreenState extends State<SplashScreen>
       if (mounted) _textController.forward();
     });
 
-    await Future.wait([
-      DatabaseHelper.instance.database,
-      Future.delayed(const Duration(milliseconds: 2400)),
-    ]);
+    await Future.delayed(const Duration(milliseconds: 2400));
 
     if (!mounted) return;
     Navigator.pushReplacement(

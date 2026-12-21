@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart';
 /// Kumpulan warna utama aplikasi Ayam Geprek Ambon sesuai desain Figma.
 /// Tema dominan: Maroon / Merah Tua dan Putih.
 class AppColors {
+  // Nama warna legacy yang digunakan beberapa layar lama.
+  static const Color primary = maroon;
+  static const Color cream = Color(0xFFFFF8F0);
+
   // Warna utama merek (Maroon)
   static const Color maroon = Color(0xFF800018);
   static const Color maroonDark = Color(0xFF4D000E);
