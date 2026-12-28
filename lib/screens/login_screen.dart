@@ -7,7 +7,6 @@ import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
 import '../widgets/logo_widget.dart';
 import 'admin/admin_main_screen.dart';
-import 'guest/guest_menu_screen.dart';
 
 /// Layar Masuk (Login) khusus Admin / Pemilik Toko Ayam Geprek Ambon.
 class LoginScreen extends StatefulWidget {
@@ -239,38 +238,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               )
                             : const Text('Masuk'),
-                      ),
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        onPressed: _sedangMemuat
-                            ? null
-                            : () {
-                                Navigator.pushReplacement(
-                                  context,
-                                  AppRoutes.fadeSlide(
-                                    const GuestMenuScreen(),
-                                  ),
-                                );
-                              },
-                        icon: const Icon(
-                          Icons.person_outline,
-                          size: 18,
-                          color: AppColors.maroon,
-                        ),
-                        label: const Text(
-                          'Masuk sebagai Tamu',
-                          style: TextStyle(
-                            color: AppColors.maroon,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: AppColors.maroon),
-                          minimumSize: const Size(double.infinity, 48),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
                       ),
                     ],
                   ),
