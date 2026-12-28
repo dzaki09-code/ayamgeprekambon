@@ -37,6 +37,9 @@ dependencies:
   material_ui: any
   supabase_flutter: ^2.18.5
   image_picker: ^1.2.4
+  url_launcher: ^6.3.3
+  google_fonts: ^9.0.0
+  crypto: ^3.0.8
 dev_dependencies:
   flutter_test:
     sdk: flutter

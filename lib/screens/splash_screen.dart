@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
 import '../widgets/logo_widget.dart';
-import 'login_screen.dart';
+import 'pelanggan/pelanggan_home_screen.dart';
 
 /// Layar Splash (pembuka) dengan animasi halus 60fps:
 /// Dimulai setelah frame pertama tampil agar progress bar selalu berjalan mulus dari 0% ke 100%.
@@ -118,7 +118,7 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
     Navigator.pushReplacement(
       context,
-      AppRoutes.fade(const LoginScreen(), durationMs: 450),
+      AppRoutes.fade(const PelangganHomeScreen(), durationMs: 450),
     );
   }
 

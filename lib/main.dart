@@ -24,7 +24,7 @@ class AyamGeprekAmbonApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Ayam Geprek Ambon — Admin',
+      title: 'Ayam Geprek Ambon',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       home: const SplashScreen(),

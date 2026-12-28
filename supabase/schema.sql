@@ -245,6 +245,40 @@ CREATE POLICY "Hanya admin dapat hapus bukti bayar"
 ALTER PUBLICATION supabase_realtime ADD TABLE public.pesanan;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.menu;
 
+-- 6. TABEL PENGATURAN TOKO (Status Buka / Tutup, Nomor DANA, Catatan Toko Realtime)
+CREATE TABLE IF NOT EXISTS public.store_settings (
+  id integer PRIMARY KEY DEFAULT 1,
+  is_open boolean NOT NULL DEFAULT true,
+  dana_nomor text NOT NULL DEFAULT '0812-3456-7890',
+  dana_nama text NOT NULL DEFAULT 'Ayam Geprek Ambon',
+  catatan_toko text NOT NULL DEFAULT 'Pedas nikmat, renyah mantap • Sekitar Lingkungan Toko',
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.store_settings
+  ADD COLUMN IF NOT EXISTS dana_nomor text NOT NULL DEFAULT '0812-3456-7890';
+ALTER TABLE public.store_settings
+  ADD COLUMN IF NOT EXISTS dana_nama text NOT NULL DEFAULT 'Ayam Geprek Ambon';
+ALTER TABLE public.store_settings
+  ADD COLUMN IF NOT EXISTS catatan_toko text NOT NULL DEFAULT 'Pedas nikmat, renyah mantap • Sekitar Lingkungan Toko';
+
+ALTER TABLE public.store_settings ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Semua orang dapat membaca status toko"
+  ON public.store_settings FOR SELECT
+  USING (true);
+
+CREATE POLICY "Hanya admin dapat mengubah status toko"
+  ON public.store_settings FOR ALL
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+INSERT INTO public.store_settings (id, is_open)
+VALUES (1, true)
+ON CONFLICT (id) DO NOTHING;
+
+ALTER PUBLICATION supabase_realtime ADD TABLE public.store_settings;
+
 -- ============================================================================
 -- SEED DATA AWAL (Area Delivery & Contoh Menu)
 -- ============================================================================
@@ -254,9 +288,41 @@ INSERT INTO public.area_delivery (nama_area, ongkir, aktif) VALUES
   ('Area Kelurahan Tetangga (2 - 3 km)', 5000, true);
 
 INSERT INTO public.menu (nama_menu, kategori, deskripsi, harga, harga_coret, stok_porsi, tersedia, is_terlaris, rating) VALUES
-  ('Paket Ayam Geprek Komplit', 'Paket Ayam', 'Ayam goreng tepung renyah digeprek dengan sambal bawang segar, nasi hangat, lalapan, dan es teh manis.', 28000, 32000, 48, true, true, 4.9),
-  ('Ayam Geprek', 'Paket Ayam', 'Ayam goreng krispi dengan sambal rawit segar level 1-5.', 16000, NULL, 35, true, true, 4.9),
-  ('Ayam Bakar Madu', 'Paket Ayam', 'Paha/dada ayam bakar bumbu madu rempah gurih manis meresap.', 16000, NULL, 18, true, true, 4.8),
-  ('Ayam Penyet Terasi', 'Paket Ayam', 'Ayam goreng empuk dengan sambal uleg terasi matang.', 15000, NULL, 0, false, true, 4.9),
-  ('Mie Pedas Juara Ambon', 'Mie Pedas', 'Mie kenyal dengan chili oil khas Ambon, taburan ayam, dan pangsit renyah.', 18000, NULL, 25, true, false, 4.8),
-  ('Es Teh Manis Jumbo', 'Minuman', 'Teh melati segar dingin ukuran jumbo.', 5000, NULL, 50, true, false, 4.7);
+  -- Makanan
+  ('Nasi 3T', 'Makanan', 'Nasi hangat dengan tahu, tempe, dan telur goreng + sambal.', 9000, NULL, 25, true, true, 4.9),
+  ('Ayam Geprek', 'Makanan', 'Ayam goreng crispy digeprek dengan sambal pilihan.', 16000, NULL, 30, true, true, 4.9),
+  ('Ayam Penyet', 'Makanan', 'Ayam goreng empuk penyet dengan sambal uleg khas Ambon.', 16000, NULL, 25, true, true, 4.9),
+  ('Ayam Bakar', 'Makanan', 'Ayam bakar bumbu kecap rempah gurih manis meresap.', 16000, NULL, 20, true, false, 4.8),
+  ('Ikan Laut Bakar', 'Makanan', 'Ikan laut segar bakar dengan sambal khas.', 18000, NULL, 15, true, false, 4.8),
+  ('Ikan Goreng', 'Makanan', 'Ikan goreng renyah disajikan dengan sambal dan lalapan.', 18000, NULL, 15, true, false, 4.7),
+  ('Nasi Goreng', 'Makanan', 'Nasi goreng spesial bumbu racik gurih.', 12000, NULL, 20, true, false, 4.8),
+  ('MieNas (Mie Nasi Goreng)', 'Makanan', 'Perpaduan mie dan nasi goreng porsi mengenyangkan.', 15000, NULL, 20, true, false, 4.8),
+  ('Nasi Goreng Ayam', 'Makanan', 'Nasi goreng spesial dengan potongan daging ayam melimpah.', 20000, NULL, 20, true, true, 4.9),
+  ('Mie Pedas Level 1-5', 'Makanan', 'Mie pedas gurih dengan tingkat kepedasan level 1 sampai 5.', 10000, NULL, 25, true, true, 4.8),
+  ('Mie Goreng Bahagia', 'Makanan', 'Mie goreng nikmat dengan topping lengkap.', 10000, NULL, 25, true, false, 4.7),
+  ('Mie Kuah', 'Makanan', 'Mie kuah hangat dengan bumbu gurih.', 10000, NULL, 25, true, false, 4.7),
+  ('Mie Kwetiaw', 'Makanan', 'Kwetiaw goreng/kuah lembut dengan bumbu spesial.', 12000, NULL, 20, true, false, 4.8),
+  -- Cemilan
+  ('Corndog Mozarella', 'Cemilan', 'Corndog renyah dengan isian keju mozarella lumer.', 10000, NULL, 20, true, true, 4.8),
+  ('Kebab Special', 'Cemilan', 'Kebab panggang isi daging melimpah, sayuran, dan saus spesial.', 12000, NULL, 20, true, true, 4.9),
+  ('Kebab Pedas / Beef', 'Cemilan', 'Harga bervariasi Rp 8.000 - Rp 10.000 sesuai ukuran.', 8000, NULL, 20, true, false, 4.8),
+  ('Kebab Manis', 'Cemilan', 'Harga bervariasi Rp 8.000 - Rp 10.000 dengan isian manis.', 8000, NULL, 20, true, false, 4.7),
+  ('Pisang Gembul', 'Cemilan', 'Pisang olahan lembut dengan topping pilihan.', 10000, NULL, 20, true, false, 4.8),
+  ('Pisang Krispi', 'Cemilan', 'Pisang goreng tepung krispi dengan topping manis.', 10000, NULL, 20, true, false, 4.8),
+  ('Banana Roll', 'Cemilan', 'Gulungan pisang renyah dengan saus cokelat/keju.', 10000, NULL, 20, true, false, 4.7),
+  ('Sate Pisang', 'Cemilan', 'Sate pisang manis dengan balutan topping lezat.', 5000, NULL, 25, true, false, 4.7),
+  ('Burger Special (Daging)', 'Cemilan', 'Burger roti lembut dengan patty daging, selada, dan saus.', 12000, NULL, 20, true, true, 4.8),
+  ('Sandwich', 'Cemilan', 'Harga bervariasi Rp 5.000 - Rp 8.000.', 5000, NULL, 20, true, false, 4.7),
+  ('Martabak Mie', 'Cemilan', 'Martabak telur isi mie gurih digoreng renyah.', 10000, NULL, 20, true, false, 4.8),
+  ('Roti Bakar Milo & Berbagai Toping', 'Cemilan', 'Roti bakar hangat dengan taburan Milo dan aneka topping.', 5000, NULL, 25, true, false, 4.8),
+  ('Telur Gulung', 'Cemilan', 'Jajanan telur gulung gurih lengkap dengan saus.', 10000, NULL, 25, true, false, 4.7),
+  ('Takoyaki', 'Cemilan', 'Harga bervariasi Rp 6.000 - Rp 10.000 sesuai porsi.', 6000, NULL, 20, true, false, 4.8),
+  -- Minuman
+  ('Fruit Thai Smoothies', 'Minuman', 'Minuman smoothies buah segar ala Thailand.', 15000, NULL, 20, true, true, 4.9),
+  ('Jus Mangga / Naga', 'Minuman', 'Jus buah segar pilihan mangga atau buah naga.', 10000, NULL, 25, true, false, 4.8),
+  ('Alpukat Kental', 'Minuman', 'Jus alpukat kental manis dengan susu cokelat.', 10000, NULL, 20, true, true, 4.9),
+  ('Capucino Dingin', 'Minuman', 'Es capucino segar nikmat.', 8000, NULL, 30, true, false, 4.7),
+  ('Fanta Susu', 'Minuman', 'Perpaduan soda Fanta dingin dan susu kental manis.', 8000, NULL, 30, true, false, 4.7),
+  ('Ekstrajoss Susu', 'Minuman', 'Minuman segar Ekstrajoss campur susu dingin.', 8000, NULL, 30, true, false, 4.7),
+  ('Jeruk Peras', 'Minuman', 'Jeruk peras asli segar dingin atau hangat.', 8000, NULL, 30, true, false, 4.8),
+  ('Es Teh', 'Minuman', 'Es teh manis segar pelepas dahaga.', 5000, NULL, 50, true, true, 4.8);
