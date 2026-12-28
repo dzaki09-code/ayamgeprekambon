@@ -5,8 +5,10 @@ import '../models/user_model.dart';
 import '../services/supabase_service.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
+import '../utils/validators.dart';
 import '../widgets/logo_widget.dart';
 import 'admin/admin_main_screen.dart';
+import 'pelanggan/pelanggan_home_screen.dart';
 
 /// Layar Masuk (Login) khusus Admin / Pemilik Toko Ayam Geprek Ambon.
 class LoginScreen extends StatefulWidget {
@@ -23,6 +25,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _sembunyikanPassword = true;
   bool _sedangMemuat = false;
+  bool _sudahMencobaMasuk = false;
 
   @override
   void dispose() {
@@ -33,9 +36,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   /// Menjalankan proses login Admin menggunakan Supabase Auth.
   Future<void> _prosesLogin() async {
+    setState(() => _sudahMencobaMasuk = true);
     if (!_formKey.currentState!.validate()) return;
 
-    if (!SupabaseConfig.isConfigured) {
+    if (!SupabaseConfig.useMockData && !SupabaseConfig.isConfigured) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Konfigurasi Supabase belum diisi di supabase_config.dart'),
@@ -74,6 +78,32 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.white,
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        elevation: 0,
+        leading: IconButton(
+          onPressed: () {
+            if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            } else {
+              Navigator.pushReplacement(
+                context,
+                AppRoutes.fadeSlide(const PelangganHomeScreen()),
+              );
+            }
+          },
+          icon: const Icon(Icons.arrow_back_rounded),
+          tooltip: 'Kembali ke Beranda Pelanggan',
+        ),
+        title: const Text(
+          'Kembali ke Pelanggan',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+        ),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
@@ -130,6 +160,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 child: Form(
                   key: _formKey,
+                  autovalidateMode: _sudahMencobaMasuk
+                      ? AutovalidateMode.onUserInteraction
+                      : AutovalidateMode.disabled,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -152,12 +185,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             color: AppColors.textSecondary,
                           ),
                         ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Email admin wajib diisi';
-                          }
-                          return null;
-                        },
+                        validator: AppValidators.validateEmail,
                       ),
                       const SizedBox(height: 16),
 
@@ -217,12 +245,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             },
                           ),
                         ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Password wajib diisi';
-                          }
-                          return null;
-                        },
+                        validator: (value) => AppValidators.validatePassword(
+                          value,
+                          isRegister: false,
+                        ),
                       ),
                       const SizedBox(height: 22),
 
@@ -245,39 +271,49 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 20),
 
-              // Status Koneksi Supabase
+              // Status Koneksi Supabase / Mode Mock
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: SupabaseConfig.isConfigured
-                      ? AppColors.successSoft
-                      : AppColors.dangerSoft,
+                  color: SupabaseConfig.useMockData
+                      ? AppColors.warningSoft
+                      : (SupabaseConfig.isConfigured
+                          ? AppColors.successSoft
+                          : AppColors.dangerSoft),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: (SupabaseConfig.isConfigured
-                            ? AppColors.success
-                            : AppColors.danger)
+                    color: (SupabaseConfig.useMockData
+                            ? AppColors.warning
+                            : (SupabaseConfig.isConfigured
+                                ? AppColors.success
+                                : AppColors.danger))
                         .withValues(alpha: 0.25),
                   ),
                 ),
                 child: Row(
                   children: [
                     Icon(
-                      SupabaseConfig.isConfigured
-                          ? Icons.cloud_done_outlined
-                          : Icons.cloud_off_outlined,
-                      color: SupabaseConfig.isConfigured
-                          ? AppColors.success
-                          : AppColors.danger,
+                      SupabaseConfig.useMockData
+                          ? Icons.developer_mode_outlined
+                          : (SupabaseConfig.isConfigured
+                              ? Icons.cloud_done_outlined
+                              : Icons.cloud_off_outlined),
+                      color: SupabaseConfig.useMockData
+                          ? AppColors.warning
+                          : (SupabaseConfig.isConfigured
+                              ? AppColors.success
+                              : AppColors.danger),
                       size: 20,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        SupabaseConfig.isConfigured
-                            ? 'Terhubung ke Supabase Online. Siap mengelola menu & pesanan.'
-                            : 'Supabase belum dikonfigurasi di lib/config/supabase_config.dart.',
+                        SupabaseConfig.useMockData
+                            ? 'Mode Mock Lokal aktif (offline). Masuk dengan email & password apa saja.'
+                            : (SupabaseConfig.isConfigured
+                                ? 'Terhubung ke Supabase Online. Siap mengelola menu & pesanan.'
+                                : 'Supabase belum dikonfigurasi di lib/config/supabase_config.dart.'),
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,

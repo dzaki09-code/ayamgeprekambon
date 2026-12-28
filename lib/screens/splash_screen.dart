@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
+import '../widgets/logo_widget.dart';
 import 'login_screen.dart';
 
 /// Layar Splash (pembuka) bergaya modern Foodie:
@@ -90,7 +91,7 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
     Navigator.pushReplacement(
       context,
-      AppRoutes.fade(const LoginScreen(), durationMs: 420),
+      AppRoutes.fade(const LoginScreen(), durationMs: 450),
     );
   }
 

@@ -245,6 +245,40 @@ CREATE POLICY "Hanya admin dapat hapus bukti bayar"
 ALTER PUBLICATION supabase_realtime ADD TABLE public.pesanan;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.menu;
 
+-- 6. TABEL PENGATURAN TOKO (Status Buka / Tutup, Nomor DANA, Catatan Toko Realtime)
+CREATE TABLE IF NOT EXISTS public.store_settings (
+  id integer PRIMARY KEY DEFAULT 1,
+  is_open boolean NOT NULL DEFAULT true,
+  dana_nomor text NOT NULL DEFAULT '0812-3456-7890',
+  dana_nama text NOT NULL DEFAULT 'Ayam Geprek Ambon',
+  catatan_toko text NOT NULL DEFAULT 'Pedas nikmat, renyah mantap • Sekitar Lingkungan Toko',
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.store_settings
+  ADD COLUMN IF NOT EXISTS dana_nomor text NOT NULL DEFAULT '0812-3456-7890';
+ALTER TABLE public.store_settings
+  ADD COLUMN IF NOT EXISTS dana_nama text NOT NULL DEFAULT 'Ayam Geprek Ambon';
+ALTER TABLE public.store_settings
+  ADD COLUMN IF NOT EXISTS catatan_toko text NOT NULL DEFAULT 'Pedas nikmat, renyah mantap • Sekitar Lingkungan Toko';
+
+ALTER TABLE public.store_settings ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Semua orang dapat membaca status toko"
+  ON public.store_settings FOR SELECT
+  USING (true);
+
+CREATE POLICY "Hanya admin dapat mengubah status toko"
+  ON public.store_settings FOR ALL
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+INSERT INTO public.store_settings (id, is_open)
+VALUES (1, true)
+ON CONFLICT (id) DO NOTHING;
+
+ALTER PUBLICATION supabase_realtime ADD TABLE public.store_settings;
+
 -- ============================================================================
 -- SEED DATA AWAL (Area Delivery & Contoh Menu)
 -- ============================================================================
@@ -253,69 +287,10 @@ INSERT INTO public.area_delivery (nama_area, ongkir, aktif) VALUES
   ('Komplek / Jalan Sekitar (1 - 2 km)', 3000, true),
   ('Area Kelurahan Tetangga (2 - 3 km)', 5000, true);
 
-INSERT INTO public.menu (nama_menu, kategori, deskripsi, harga, harga_coret, stok_porsi, tersedia, is_terlaris, rating, gambar_url) VALUES
-  ('Paket Ayam Geprek Komplit', 'Paket Ayam', 'Ayam goreng tepung renyah digeprek dengan sambal bawang segar, nasi hangat, terong, tahu, dan lalapan.', 28000, 32000, 48, true, true, 4.9, '/images/menu/ayam-geprek.jpeg'),
-  ('Ayam Geprek', 'Paket Ayam', 'Ayam goreng krispi dengan sambal rawit segar level 1-5, nasi hangat, dan lalapan.', 16000, NULL, 35, true, true, 4.9, '/images/menu/ayam-geprek.jpeg'),
-  ('Ayam Bakar Madu', 'Paket Ayam', 'Paha/dada ayam bakar bumbu madu rempah gurih manis meresap, lengkap dengan nasi, tahu, terong, dan lalapan.', 16000, NULL, 18, true, true, 4.8, '/images/menu/ayam-bakar.jpeg'),
-  ('Ayam Penyet Terasi', 'Paket Ayam', 'Ayam goreng empuk dengan sambal uleg terasi matang, nasi, tahu, tempe, dan lalapan.', 15000, NULL, 20, true, true, 4.9, '/images/menu/ayam-penyet.jpeg'),
-  ('Nasi 3T (Tahu, Terong, Telur)', 'Paket Hemat', 'Paket hemat kenyang: nasi hangat dengan 2 potong tahu tepung, terong tepung, telur dadar krispi, dan sambal.', 9000, NULL, 30, true, true, 4.8, '/images/menu/nasi-3t.jpeg'),
-  ('Mie Pedas Juara Ambon', 'Mie Pedas', 'Mie kenyal dengan bumbu pedas khas Ambon, sawi, timun, dan tomat segar.', 15000, NULL, 25, true, false, 4.8, '/images/menu/mie-pedas.jpeg'),
-  ('Mie Pedas Telur Dadar', 'Mie Pedas', 'Mie pedas level dengan topping telur dadar krispi, kol, selada, dan timun.', 18000, NULL, 25, true, true, 4.9, '/images/menu/mie-pedas-telur.jpeg'),
-  ('Nasi Goreng Spesial', 'Nasi Goreng', 'Nasi goreng bumbu spesial dengan telur dadar, selada, kol, dan irisan tomat segar.', 16000, NULL, 20, true, false, 4.8, '/images/menu/nasi-goreng.jpeg'),
-  ('Burger Geprek Ambon', 'Snack & Burger', 'Burger lembut dengan isian patty/telur, selada segar, dan saus pedas manis spesial.', 14000, NULL, 15, true, false, 4.7, '/images/menu/burger.jpeg'),
-  ('Kebab Crispy', 'Snack & Burger', 'Tortilla panggang isi daging/sosis, selada segar, saus sambal, dan mayones.', 15000, NULL, 15, true, false, 4.8, '/images/menu/kebab.jpeg'),
-  ('Takoyaki / Pentol Crispy', 'Snack & Burger', 'Bola-bola goreng renyah dengan siraman saus sambal dan mayones.', 10000, NULL, 25, true, false, 4.7, '/images/menu/takoyaki.jpeg'),
-  ('Pisang Coklat Lumer', 'Snack & Burger', 'Pisang goreng krispi dengan lelehan coklat melimpah.', 12000, NULL, 20, true, true, 4.9, '/images/menu/pisang-coklat.jpeg'),
-  ('Mangga Thai Smoothie', 'Minuman', 'Smoothie mangga segar berlapis krim dengan topping keju parut dan potongan buah mangga.', 15000, NULL, 25, true, true, 4.9, '/images/menu/smoothie-mangga.jpeg'),
-  ('Fruit Thai Smoothie (Alpukat / Buah Naga)', 'Minuman', 'Smoothie buah segar pilihan (Alpukat / Buah Naga / Mangga) dengan krim dan topping keju parut.', 15000, NULL, 25, true, false, 4.8, '/images/menu/fruit-thai-smoothie.jpeg'),
-  ('Es Teh Manis Jumbo', 'Minuman', 'Teh melati segar dingin ukuran jumbo.', 5000, NULL, 50, true, false, 4.7, NULL),
-
-  -- Tambahan Menu: Kebab, Sandwich & Burger
-  ('Kebab Beef + Telur', 'Snack & Burger', 'Kebab isi daging beef panggang, telur, selada segar, dan saus spesial.', 10000, NULL, 20, true, false, 4.8, '/images/menu/kebab.jpeg'),
-  ('Kebab Beef + Sosis', 'Snack & Burger', 'Kebab isi daging beef panggang, sosis, selada segar, dan saus spesial.', 10000, NULL, 20, true, false, 4.8, '/images/menu/kebab.jpeg'),
-  ('Kebab Manis', 'Snack & Burger', 'Kebab dengan isian manis spesial yang lembut dan gurih.', 8000, NULL, 20, true, false, 4.7, '/images/menu/kebab.jpeg'),
-  ('Kebab Beef', 'Snack & Burger', 'Kebab isi daging beef panggang dengan saus dan sayuran segar.', 10000, NULL, 20, true, false, 4.8, '/images/menu/kebab.jpeg'),
-  ('Sandwich Telur', 'Snack & Burger', 'Sandwich roti panggang isi telur dadar, sayuran, dan saus.', 5000, NULL, 20, true, false, 4.7, NULL),
-  ('Sandwich Beef', 'Snack & Burger', 'Sandwich roti panggang isi daging beef, sayuran, dan saus.', 6000, NULL, 20, true, false, 4.8, NULL),
-  ('Sandwich Telur + Beef', 'Snack & Burger', 'Sandwich roti panggang isi kombinasi telur dan daging beef.', 8000, NULL, 20, true, false, 4.8, NULL),
-  ('Sandwich Double Beef', 'Snack & Burger', 'Sandwich roti panggang isi double daging beef yang mengenyangkan.', 8000, NULL, 20, true, false, 4.9, NULL),
-  ('Burger Katsu', 'Snack & Burger', 'Burger dengan isian chicken katsu renyah, selada, dan saus spesial.', 13000, NULL, 15, true, true, 4.9, '/images/menu/burger.jpeg'),
-  ('Burger', 'Snack & Burger', 'Burger lembut dengan patty, sayuran segar, dan saus spesial.', 13000, NULL, 15, true, false, 4.8, '/images/menu/burger.jpeg'),
-  ('Sandwich', 'Snack & Burger', 'Sandwich klasik dengan isian gurih dan sayuran segar.', 5000, NULL, 20, true, false, 4.7, NULL),
-
-  -- Tambahan Menu: Roti Bakar
-  ('Roti Bakar Coklat Milo', 'Roti Bakar', 'Roti bakar hangat dengan taburan coklat dan Milo manis.', 5000, NULL, 20, true, false, 4.8, NULL),
-  ('Roti Bakar Coklat Pisang', 'Roti Bakar', 'Roti bakar hangat isi potongan pisang manis dan coklat lumer.', 6000, NULL, 20, true, false, 4.8, NULL),
-  ('Roti Bakar Copisju', 'Roti Bakar', 'Roti bakar spesial isi coklat, pisang, dan keju parut melimpah.', 10000, NULL, 20, true, true, 4.9, NULL),
-  ('Roti Bakar Coklat Keju', 'Roti Bakar', 'Roti bakar hangat dengan perpaduan coklat manis dan keju gurih.', 7000, NULL, 20, true, false, 4.8, NULL),
-  ('Roti Bakar Tiramisu', 'Roti Bakar', 'Roti bakar hangat dengan olesan rasa tiramisu yang lembut.', 5000, NULL, 20, true, false, 4.7, NULL),
-  ('Roti Bakar', 'Roti Bakar', 'Roti bakar hangat dengan pilihan topping klasik.', 5000, NULL, 20, true, false, 4.7, NULL),
-
-  -- Tambahan Menu: Cemilan
-  ('Corndog Mozarella', 'Snack & Burger', 'Corndog goreng renyah dengan isian keju mozarella lumer.', 10000, NULL, 20, true, true, 4.9, NULL),
-  ('Pisang Gembul', 'Snack & Burger', 'Pisang goreng gembul krispi dengan topping manis.', 10000, NULL, 20, true, false, 4.8, '/images/menu/pisang-coklat.jpeg'),
-  ('Pisang Krispi', 'Snack & Burger', 'Pisang goreng tepung krispi renyah.', 8000, NULL, 20, true, false, 4.7, '/images/menu/pisang-coklat.jpeg'),
-  ('Martabak Mie', 'Snack & Burger', 'Martabak telur isi mie goreng gurih dan renyah.', 10000, NULL, 20, true, false, 4.8, NULL),
-  ('Telur Gulung', 'Snack & Burger', 'Jajanan telur gulung gurih disajikan dengan saus sambal.', 10000, NULL, 25, true, false, 4.8, NULL),
-
-  -- Tambahan Menu: Nasi & Lauk
-  ('Ikan Laut Bakar', 'Paket Ayam', 'Ikan laut segar dibakar dengan bumbu rempah khas, disajikan dengan nasi dan sambal.', 18000, NULL, 15, true, false, 4.8, NULL),
-  ('Nasi Goreng', 'Nasi Goreng', 'Nasi goreng gurih dengan bumbu khas.', 10000, NULL, 25, true, false, 4.7, '/images/menu/nasi-goreng.jpeg'),
-  ('Nasi Goreng Ayam', 'Nasi Goreng', 'Nasi goreng spesial lengkap dengan potongan daging ayam.', 20000, NULL, 20, true, true, 4.9, '/images/menu/nasi-goreng.jpeg'),
-  ('Minas / Mie Nasi Goreng', 'Nasi Goreng', 'Perpaduan mie dan nasi goreng bumbu spesial yang mengenyangkan.', 14000, NULL, 20, true, false, 4.8, '/images/menu/nasi-goreng.jpeg'),
-
-  -- Tambahan Menu: Mie
-  ('Mie Pedas Level 1-5', 'Mie Pedas', 'Mie pedas dengan pilihan tingkat kepedasan level 1 sampai 5.', 10000, NULL, 25, true, true, 4.9, '/images/menu/mie-pedas.jpeg'),
-  ('Mie Goreng Bahagia', 'Mie Pedas', 'Mie goreng bumbu spesial gurih dan nikmat.', 10000, NULL, 25, true, false, 4.8, '/images/menu/mie-pedas.jpeg'),
-  ('Mie Mercon', 'Mie Pedas', 'Mie super pedas dengan bumbu cabai mercon yang nampol.', 12000, NULL, 20, true, false, 4.8, '/images/menu/mie-pedas.jpeg'),
-  ('Mie Kuah', 'Mie Pedas', 'Mie kuah hangat dengan bumbu gurih dan sayuran.', 10000, NULL, 25, true, false, 4.7, '/images/menu/mie-pedas.jpeg'),
-  ('Mie Kwetiaw', 'Mie Pedas', 'Kwetiaw goreng/kuah dengan bumbu gurih spesial.', 12000, NULL, 20, true, false, 4.8, '/images/menu/mie-pedas.jpeg'),
-
-  -- Tambahan Menu: Minuman
-  ('Jus Alpukat Kental', 'Minuman', 'Jus buah alpukat segar yang kental dan creamy.', 10000, NULL, 25, true, true, 4.9, '/images/menu/fruit-thai-smoothie.jpeg'),
-  ('Jus Mangga & Naga', 'Minuman', 'Jus segar perpaduan buah mangga dan buah naga.', 10000, NULL, 25, true, false, 4.8, '/images/menu/smoothie-mangga.jpeg'),
-  ('Milkshake Berbagai Rasa', 'Minuman', 'Milkshake dingin creamy dengan berbagai pilihan rasa.', 5000, NULL, 30, true, false, 4.7, NULL),
-  ('Capucino', 'Minuman', 'Minuman kopi capucino dingin/hangat yang nikmat.', 8000, NULL, 30, true, false, 4.8, NULL),
-  ('Fanta Susu', 'Minuman', 'Minuman segar perpaduan Fanta dan susu kental manis.', 8000, NULL, 30, true, false, 4.8, NULL),
-  ('Extrajos Susu', 'Minuman', 'Minuman segar Extrajoss dicampur susu kental manis.', 8000, NULL, 30, true, false, 4.7, NULL),
-  ('Jeruk Peras', 'Minuman', 'Es jeruk peras segar alami.', 8000, NULL, 30, true, false, 4.8, NULL);
+INSERT INTO public.menu (nama_menu, kategori, deskripsi, harga, harga_coret, stok_porsi, tersedia, is_terlaris, rating) VALUES
+  ('Paket Ayam Geprek Komplit', 'Paket Ayam', 'Ayam goreng tepung renyah digeprek dengan sambal bawang segar, nasi hangat, lalapan, dan es teh manis.', 28000, 32000, 48, true, true, 4.9),
+  ('Ayam Geprek', 'Paket Ayam', 'Ayam goreng krispi dengan sambal rawit segar level 1-5.', 16000, NULL, 35, true, true, 4.9),
+  ('Ayam Bakar Madu', 'Paket Ayam', 'Paha/dada ayam bakar bumbu madu rempah gurih manis meresap.', 16000, NULL, 18, true, true, 4.8),
+  ('Ayam Penyet Terasi', 'Paket Ayam', 'Ayam goreng empuk dengan sambal uleg terasi matang.', 15000, NULL, 0, false, true, 4.9),
+  ('Mie Pedas Juara Ambon', 'Mie Pedas', 'Mie kenyal dengan chili oil khas Ambon, taburan ayam, dan pangsit renyah.', 18000, NULL, 25, true, false, 4.8),
+  ('Es Teh Manis Jumbo', 'Minuman', 'Teh melati segar dingin ukuran jumbo.', 5000, NULL, 50, true, false, 4.7);
