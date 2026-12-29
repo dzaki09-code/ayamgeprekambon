@@ -7,6 +7,7 @@ import '../../../models/menu_model.dart';
 import '../../../services/supabase_service.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/formatters.dart';
+import '../../../widgets/admin_header_bar.dart';
 import '../../../widgets/menu_image_widget.dart';
 
 /// Layar Kelola Menu & Stok Admin sesuai desain Figma:
@@ -463,42 +464,52 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Kelola Menu',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-            ),
-            Text(
-              'Ayam Geprek Ambon',
-              style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
-            ),
-          ],
-        ),
-        automaticallyImplyLeading: false,
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: ElevatedButton.icon(
-              onPressed: () => _bukaFormMenu(),
-              icon: const Icon(Icons.add, size: 16),
-              label: const Text('+ Menu', style: TextStyle(fontSize: 12)),
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size(0, 36),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+      body: Column(
+        children: [
+          AdminHeaderBar(
+            title: 'Kelola Menu',
+            subtitle: 'Admin toko · Ayam Geprek Ambon',
+            trailing: InkWell(
+              borderRadius: BorderRadius.circular(999),
+              onTap: () => _bukaFormMenu(),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.12),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.add_rounded, size: 16, color: AppColors.maroon),
+                    SizedBox(width: 4),
+                    Text(
+                      'Menu',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.maroon,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ],
-      ),
-      body: Column(
-        children: [
           // Ringkasan 3 Kartu & Search Bar
           Container(
             color: AppColors.white,
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: Column(
               children: [
                 Row(

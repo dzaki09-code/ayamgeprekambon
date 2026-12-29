@@ -5,6 +5,7 @@ import '../../../models/pesanan_model.dart';
 import '../../../services/supabase_service.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/formatters.dart';
+import '../../../widgets/admin_header_bar.dart';
 
 /// Halaman Laporan Penjualan Admin dengan filter periode, rincian metode bayar, dan menu terlaris.
 class LaporanAdminScreen extends StatefulWidget {
@@ -122,23 +123,23 @@ class _LaporanAdminScreenState extends State<LaporanAdminScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text(
-          'Laporan Penjualan',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-        ),
-        automaticallyImplyLeading: false,
-      ),
-      body: _loading
-          ? const Center(
-              child: CircularProgressIndicator(color: AppColors.maroon),
-            )
-          : RefreshIndicator(
-              color: AppColors.maroon,
-              onRefresh: _muatLaporan,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
+      body: Column(
+        children: [
+          const AdminHeaderBar(
+            title: 'Laporan Penjualan',
+            subtitle: 'Admin toko · Ayam Geprek Ambon',
+          ),
+          Expanded(
+            child: _loading
+                ? const Center(
+                    child: CircularProgressIndicator(color: AppColors.maroon),
+                  )
+                : RefreshIndicator(
+                    color: AppColors.maroon,
+                    onRefresh: _muatLaporan,
+                    child: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
                   SizedBox(
                     height: 36,
                     child: ListView.separated(
@@ -421,9 +422,12 @@ class _LaporanAdminScreenState extends State<LaporanAdminScreen> {
                         ),
                       ),
                     ),
-                ],
+                  ],
+                ),
               ),
             ),
+        ],
+      ),
     );
   }
 

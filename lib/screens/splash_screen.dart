@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
-import '../widgets/logo_widget.dart';
 import 'login_screen.dart';
 
 /// Layar Splash (pembuka) bergaya modern Foodie:

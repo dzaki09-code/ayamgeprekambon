@@ -464,54 +464,7 @@ class _CheckoutSheetState extends State<CheckoutSheet> {
                     ),
                   ],
 
-                  if (_tipePesanan == 'Take Away') ...[
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Waktu Pengambilan',
-                      style:
-                          TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 6),
-                    DropdownButtonFormField<String>(
-                      initialValue: _waktuAmbil,
-                      items: StoreConfig.waktuAmbilOptions
-                          .map((w) => DropdownMenuItem(
-                                value: w,
-                                child: Text(w, style: const TextStyle(fontSize: 13)),
-                              ))
-                          .toList(),
-                      onChanged: (v) {
-                        if (v != null) setState(() => _waktuAmbil = v);
-                      },
-                    ),
-                  ],
-
                   if (_tipePesanan == 'Delivery') ...[
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Area Pengantaran',
-                      style:
-                          TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 6),
-                    if (_loadingAreas)
-                      const LinearProgressIndicator(color: AppColors.maroon)
-                    else
-                      DropdownButtonFormField<int>(
-                        initialValue: _selectedAreaId,
-                        items: _areas
-                            .map((a) => DropdownMenuItem(
-                                  value: a.id,
-                                  child: Text(
-                                    '${a.namaArea} (+${formatRupiah(a.ongkir)})',
-                                    style: const TextStyle(fontSize: 13),
-                                  ),
-                                ))
-                            .toList(),
-                        onChanged: (v) {
-                          if (v != null) setState(() => _selectedAreaId = v);
-                        },
-                      ),
                     const SizedBox(height: 12),
                     const Text(
                       'Alamat Lengkap',

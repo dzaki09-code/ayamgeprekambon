@@ -239,7 +239,7 @@ class _AdminMainScreenState extends State<AdminMainScreen> {
           const BottomNavigationBarItem(
             icon: Icon(Icons.restaurant_menu_outlined),
             activeIcon: Icon(Icons.restaurant_menu),
-            label: 'Kelola Menu',
+            label: 'Menu',
           ),
           const BottomNavigationBarItem(
             icon: Icon(Icons.bar_chart_outlined),
@@ -249,7 +249,7 @@ class _AdminMainScreenState extends State<AdminMainScreen> {
           const BottomNavigationBarItem(
             icon: Icon(Icons.storefront_outlined),
             activeIcon: Icon(Icons.storefront),
-            label: 'Toko & Akun',
+            label: 'Toko',
           ),
         ],
       ),

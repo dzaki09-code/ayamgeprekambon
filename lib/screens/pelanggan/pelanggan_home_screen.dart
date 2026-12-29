@@ -15,6 +15,7 @@ import '../../utils/formatters.dart';
 import '../../widgets/logo_widget.dart';
 import '../../widgets/menu_image_widget.dart';
 import '../login_screen.dart';
+import 'pelanggan_dashboard_screen.dart';
 import 'widgets/auth_pelanggan_sheet.dart';
 import 'widgets/cart_sheet.dart';
 import 'widgets/checkout_sheet.dart';
@@ -533,7 +534,19 @@ class _PelangganHomeScreenState extends State<PelangganHomeScreen> {
           else
             PopupMenuButton<String>(
               onSelected: (val) {
-                if (val == 'logout') _logoutPelanggan();
+                if (val == 'dashboard') {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => PelangganDashboardScreen(
+                        user: _customerUser!,
+                        onLogout: _logoutPelanggan,
+                      ),
+                    ),
+                  );
+                } else if (val == 'logout') {
+                  _logoutPelanggan();
+                }
               },
               itemBuilder: (_) => [
                 PopupMenuItem(
@@ -545,6 +558,10 @@ class _PelangganHomeScreenState extends State<PelangganHomeScreen> {
                       color: AppColors.textPrimary,
                     ),
                   ),
+                ),
+                const PopupMenuItem(
+                  value: 'dashboard',
+                  child: Text('Dashboard Saya'),
                 ),
                 const PopupMenuItem(
                   value: 'logout',
@@ -579,7 +596,8 @@ class _PelangganHomeScreenState extends State<PelangganHomeScreen> {
                 ),
               ),
             ),
-          IconButton(
+          if (_customerUser == null)
+            IconButton(
             onPressed: () {
               Navigator.push(
                 context,

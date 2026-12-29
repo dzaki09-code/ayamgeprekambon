@@ -5,6 +5,7 @@ import '../../../models/store_settings_model.dart';
 import '../../../models/user_model.dart';
 import '../../../services/supabase_service.dart';
 import '../../../utils/app_colors.dart';
+import '../../../widgets/admin_header_bar.dart';
 import '../../login_screen.dart';
 
 /// Halaman Toko & Akun Admin untuk melihat info outlet, edit DANA/catatan toko, dan Keluar.
@@ -235,16 +236,16 @@ class _TokoAkunAdminScreenState extends State<TokoAkunAdminScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text(
-          'Toko & Akun Admin',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-        ),
-        automaticallyImplyLeading: false,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: Column(
         children: [
+          const AdminHeaderBar(
+            title: 'Toko & Akun',
+            subtitle: 'Admin toko · Ayam Geprek Ambon',
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -372,9 +373,12 @@ class _TokoAkunAdminScreenState extends State<TokoAkunAdminScreen> {
               ),
             ),
           ),
-        ],
-      ),
-    );
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
   }
 
   Widget _infoRow(String label, String value) {

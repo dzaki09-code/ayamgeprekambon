@@ -4,7 +4,7 @@
 class SupabaseConfig {
   /// Ubah ke `false` jika sudah siap menghubungkan aplikasi ke Supabase online.
   /// Selama `true`, seluruh data menggunakan dummy lokal di memori tanpa koneksi internet.
-  static const bool useMockData = true;
+  static const bool useMockData = false;
 
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',

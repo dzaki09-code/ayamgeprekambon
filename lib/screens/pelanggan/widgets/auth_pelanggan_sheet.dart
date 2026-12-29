@@ -20,6 +20,7 @@ class _AuthPelangganSheetState extends State<AuthPelangganSheet> {
   final _formKey = GlobalKey<FormState>();
   bool _isLogin = true;
   bool _loading = false;
+  bool _sudahMencobaSubmit = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   String? _error;
@@ -44,12 +45,14 @@ class _AuthPelangganSheetState extends State<AuthPelangganSheet> {
     setState(() {
       _isLogin = toLogin;
       _error = null;
+      _sudahMencobaSubmit = false;
       _confirmPasswordController.clear();
     });
     _formKey.currentState?.reset();
   }
 
   Future<void> _submit() async {
+    setState(() => _sudahMencobaSubmit = true);
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     setState(() {
@@ -58,24 +61,33 @@ class _AuthPelangganSheetState extends State<AuthPelangganSheet> {
     });
 
     try {
-      final UserModel user;
       if (_isLogin) {
-        user = await SupabaseService.instance.loginPelanggan(
+        final user = await SupabaseService.instance.loginPelanggan(
           _emailController.text,
           _passwordController.text,
         );
+        if (!mounted) return;
+        widget.onSuccess(user);
+        Navigator.pop(context);
       } else {
-        user = await SupabaseService.instance.registerPelanggan(
+        await SupabaseService.instance.registerPelanggan(
           nama: _namaController.text,
           noHp: _noHpController.text,
           email: _emailController.text,
           password: _passwordController.text,
           confirmPassword: _confirmPasswordController.text,
         );
+        if (!mounted) return;
+        _passwordController.clear();
+        _confirmPasswordController.clear();
+        _switchMode(true);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Pendaftaran berhasil! Silakan masuk dengan akun Anda.'),
+            backgroundColor: AppColors.success,
+          ),
+        );
       }
-      if (!mounted) return;
-      widget.onSuccess(user);
-      Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -127,7 +139,9 @@ class _AuthPelangganSheetState extends State<AuthPelangganSheet> {
               padding: EdgeInsets.fromLTRB(20, 16, 20, 20 + bottomInset),
               child: Form(
                 key: _formKey,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
+                autovalidateMode: _sudahMencobaSubmit
+                    ? AutovalidateMode.onUserInteraction
+                    : AutovalidateMode.disabled,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

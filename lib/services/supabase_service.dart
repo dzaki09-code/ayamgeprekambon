@@ -1163,7 +1163,6 @@ class SupabaseService {
         createdAt: DateTime.now().toIso8601String(),
       );
       _mockRegisteredCustomers[cleanEmail] = newUser;
-      _mockCustomerUser = newUser;
       return newUser;
     }
 
@@ -1188,10 +1187,8 @@ class SupabaseService {
       throw Exception('Pendaftaran gagal. Silakan coba lagi.');
     }
 
-    if (res.session == null) {
-      throw Exception(
-        'Akun berhasil dibuat! Silakan cek email untuk verifikasi lalu login.',
-      );
+    if (res.session != null) {
+      await _client.auth.signOut();
     }
 
     return UserModel(
@@ -1408,6 +1405,24 @@ class SupabaseService {
   }
 
   /// Stream real-time riwayat pesanan Delivery milik pelanggan yang sedang login.
+  Stream<List<PesananModel>> streamPesananPelanggan() {
+    if (SupabaseConfig.useMockData) {
+      return _mockPesananController.stream;
+    }
+
+    final User? authUser = _client.auth.currentUser;
+    if (authUser == null) {
+      return Stream.value(const <PesananModel>[]);
+    }
+
+    return _client
+        .from('pesanan')
+        .stream(primaryKey: ['id'])
+        .eq('user_id', authUser.id)
+        .order('created_at', ascending: false)
+        .map((rows) => rows.map(PesananModel.fromSupabase).toList());
+  }
+
   Stream<List<PesananModel>> streamRiwayatDeliveryPelanggan() {
     if (SupabaseConfig.useMockData) {
       return _mockPesananController.stream.map(
