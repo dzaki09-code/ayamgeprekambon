@@ -208,7 +208,8 @@ class SupabaseService {
       id: 15,
       namaMenu: 'Kebab Special',
       kategori: 'Cemilan',
-      deskripsi: 'Kebab panggang isi daging melimpah, sayuran, dan saus spesial.',
+      deskripsi:
+          'Kebab panggang isi daging melimpah, sayuran, dan saus spesial.',
       harga: 12000,
       stokPorsi: 20,
       tersedia: true,
@@ -456,7 +457,9 @@ class SupabaseService {
       biayaLayanan: 0,
       totalHarga: 41000,
       status: 'Menunggu',
-      createdAt: DateTime.now().subtract(const Duration(minutes: 8)).toIso8601String(),
+      createdAt: DateTime.now()
+          .subtract(const Duration(minutes: 8))
+          .toIso8601String(),
     ),
     PesananModel(
       id: 102,
@@ -476,7 +479,9 @@ class SupabaseService {
       biayaLayanan: 0,
       totalHarga: 48000,
       status: 'Dimasak',
-      createdAt: DateTime.now().subtract(const Duration(minutes: 25)).toIso8601String(),
+      createdAt: DateTime.now()
+          .subtract(const Duration(minutes: 25))
+          .toIso8601String(),
     ),
     PesananModel(
       id: 103,
@@ -494,7 +499,9 @@ class SupabaseService {
       biayaLayanan: 0,
       totalHarga: 25000,
       status: 'Selesai',
-      createdAt: DateTime.now().subtract(const Duration(hours: 2)).toIso8601String(),
+      createdAt: DateTime.now()
+          .subtract(const Duration(hours: 2))
+          .toIso8601String(),
     ),
     PesananModel(
       id: 104,
@@ -512,7 +519,9 @@ class SupabaseService {
       biayaLayanan: 0,
       totalHarga: 36000,
       status: 'Selesai',
-      createdAt: DateTime.now().subtract(const Duration(hours: 3)).toIso8601String(),
+      createdAt: DateTime.now()
+          .subtract(const Duration(hours: 3))
+          .toIso8601String(),
     ),
   ];
 
@@ -672,7 +681,8 @@ class SupabaseService {
       role: 'admin',
       saldoGeprekPay: 0,
       poinBerkah: 0,
-      createdAt: (profile['created_at'] as String?) ??
+      createdAt:
+          (profile['created_at'] as String?) ??
           DateTime.now().toIso8601String(),
     );
   }
@@ -723,25 +733,25 @@ class SupabaseService {
         : 'jpg';
     final String safeExt =
         (ext == 'png' || ext == 'webp' || ext == 'jpeg' || ext == 'jpg')
-            ? ext
-            : 'jpg';
+        ? ext
+        : 'jpg';
 
     if (SupabaseConfig.useMockData) {
       return 'data:image/$safeExt;base64,${base64Encode(bytes)}';
     }
 
-    final String contentType =
-        safeExt == 'png' ? 'image/png' : (safeExt == 'webp' ? 'image/webp' : 'image/jpeg');
+    final String contentType = safeExt == 'png'
+        ? 'image/png'
+        : (safeExt == 'webp' ? 'image/webp' : 'image/jpeg');
     final String fileName =
         'menu_${DateTime.now().millisecondsSinceEpoch}.$safeExt';
 
-    await _client.storage.from('menu-images').uploadBinary(
+    await _client.storage
+        .from('menu-images')
+        .uploadBinary(
           fileName,
           bytes,
-          fileOptions: FileOptions(
-            contentType: contentType,
-            upsert: true,
-          ),
+          fileOptions: FileOptions(contentType: contentType, upsert: true),
         );
 
     return _client.storage.from('menu-images').getPublicUrl(fileName);
@@ -816,10 +826,10 @@ class SupabaseService {
       return;
     }
 
-    await _client.from('menu').update({
-      'stok_porsi': stokBaru,
-      'tersedia': stokBaru > 0,
-    }).eq('id', id);
+    await _client
+        .from('menu')
+        .update({'stok_porsi': stokBaru, 'tersedia': stokBaru > 0})
+        .eq('id', id);
   }
 
   Future<void> toggleTersediaMenu(int id, bool tersedia) async {
@@ -934,7 +944,8 @@ class SupabaseService {
 
     await _client
         .from('pesanan')
-        .update({'status': statusBaru}).eq('id', pesananId);
+        .update({'status': statusBaru})
+        .eq('id', pesananId);
   }
 
   Future<void> konfirmasiPembayaran(
@@ -979,7 +990,8 @@ class SupabaseService {
 
     await _client
         .from('pesanan')
-        .update({'status_pembayaran': statusPembayaranBaru}).eq('id', pesananId);
+        .update({'status_pembayaran': statusPembayaranBaru})
+        .eq('id', pesananId);
   }
 
   // ===========================================================================
@@ -1048,7 +1060,8 @@ class SupabaseService {
       role: (profile['role'] as String?) ?? 'pelanggan',
       saldoGeprekPay: 0,
       poinBerkah: 0,
-      createdAt: (profile['created_at'] as String?) ??
+      createdAt:
+          (profile['created_at'] as String?) ??
           DateTime.now().toIso8601String(),
     );
   }
@@ -1068,7 +1081,9 @@ class SupabaseService {
       final existing = _mockRegisteredCustomers[cleanEmail];
       if (existing != null) {
         if (!AppValidators.verifyPassword(password, existing.password)) {
-          throw Exception('Email atau password salah. Silakan periksa kembali.');
+          throw Exception(
+            'Email atau password salah. Silakan periksa kembali.',
+          );
         }
         _mockCustomerUser = existing;
         return _mockCustomerUser!;
@@ -1139,8 +1154,10 @@ class SupabaseService {
     if (passErr != null) throw Exception(passErr);
 
     if (confirmPassword != null) {
-      final confirmErr =
-          AppValidators.validateConfirmPassword(confirmPassword, password);
+      final confirmErr = AppValidators.validateConfirmPassword(
+        confirmPassword,
+        password,
+      );
       if (confirmErr != null) throw Exception(confirmErr);
     }
 
@@ -1150,7 +1167,9 @@ class SupabaseService {
     if (SupabaseConfig.useMockData) {
       await Future<void>.delayed(const Duration(milliseconds: 300));
       if (_mockRegisteredCustomers.containsKey(cleanEmail)) {
-        throw Exception('Email sudah terdaftar. Silakan gunakan email lain atau masuk.');
+        throw Exception(
+          'Email sudah terdaftar. Silakan gunakan email lain atau masuk.',
+        );
       }
       final newUser = UserModel(
         id: 100 + _mockRegisteredCustomers.length,
@@ -1242,21 +1261,20 @@ class SupabaseService {
         : 'jpg';
     final String safeExt =
         (ext == 'png' || ext == 'webp' || ext == 'jpeg' || ext == 'jpg')
-            ? ext
-            : 'jpg';
+        ? ext
+        : 'jpg';
     final String contentType = safeExt == 'png'
         ? 'image/png'
         : (safeExt == 'webp' ? 'image/webp' : 'image/jpeg');
     final String fileName =
         'dana_${DateTime.now().millisecondsSinceEpoch}.$safeExt';
 
-    await _client.storage.from('payment-proofs').uploadBinary(
+    await _client.storage
+        .from('payment-proofs')
+        .uploadBinary(
           fileName,
           bytes,
-          fileOptions: FileOptions(
-            contentType: contentType,
-            upsert: true,
-          ),
+          fileOptions: FileOptions(contentType: contentType, upsert: true),
         );
 
     return _client.storage.from('payment-proofs').getPublicUrl(fileName);
@@ -1353,15 +1371,17 @@ class SupabaseService {
           'tipe_pesanan': tipePesanan,
           'nomor_meja': tipePesanan == 'Dine-In' ? nomorMeja : null,
           'waktu_ambil': tipePesanan == 'Take Away' ? waktuAmbil : null,
-          'area_pengantaran':
-              tipePesanan == 'Delivery' ? areaPengantaran : null,
+          'area_pengantaran': tipePesanan == 'Delivery'
+              ? areaPengantaran
+              : null,
           'alamat_pengiriman': alamatPengiriman,
           'patokan': tipePesanan == 'Delivery' ? patokan.trim() : '',
           'metode_pembayaran': metodePembayaran,
           'status_pembayaran': statusPembayaran,
           'bukti_bayar_url': buktiBayarUrl,
-          'catatan_kembalian':
-              metodePembayaran == 'COD' ? catatanKembalian : '',
+          'catatan_kembalian': metodePembayaran == 'COD'
+              ? catatanKembalian
+              : '',
           'catatan_pesanan': catatanPesanan.trim(),
           'subtotal': subtotal,
           'ongkir': ongkir,
@@ -1374,8 +1394,9 @@ class SupabaseService {
     final PesananModel created = PesananModel.fromSupabase(pesananRow);
     final int pesananId = created.id!;
 
-    final List<Map<String, dynamic>> detailRows =
-        items.map((item) => item.toDetailInsertMap(pesananId)).toList();
+    final List<Map<String, dynamic>> detailRows = items
+        .map((item) => item.toDetailInsertMap(pesananId))
+        .toList();
 
     await _client.from('detail_pesanan').insert(detailRows);
     return created;

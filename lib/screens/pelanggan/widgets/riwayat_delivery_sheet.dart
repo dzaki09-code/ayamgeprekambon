@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -44,8 +43,7 @@ class _RiwayatDeliverySheetState extends State<RiwayatDeliverySheet> {
 
   Future<void> _loadOrders() async {
     try {
-      final list =
-          await SupabaseService.instance.getRiwayatDeliveryPelanggan();
+      final list = await SupabaseService.instance.getRiwayatDeliveryPelanggan();
       if (!mounted) return;
       setState(() {
         _orders = list;
@@ -55,9 +53,9 @@ class _RiwayatDeliverySheetState extends State<RiwayatDeliverySheet> {
       if (mounted) setState(() => _loading = false);
     }
 
-    _sub = SupabaseService.instance
-        .streamRiwayatDeliveryPelanggan()
-        .listen((list) {
+    _sub = SupabaseService.instance.streamRiwayatDeliveryPelanggan().listen((
+      list,
+    ) {
       if (mounted) {
         setState(() {
           _orders = list;
@@ -80,8 +78,9 @@ class _RiwayatDeliverySheetState extends State<RiwayatDeliverySheet> {
     }
     setState(() => _loadingDetails.add(pesananId));
     try {
-      final details =
-          await SupabaseService.instance.getDetailPesanan(pesananId);
+      final details = await SupabaseService.instance.getDetailPesanan(
+        pesananId,
+      );
       if (mounted) {
         setState(() {
           _detailsCache[pesananId] = details;
@@ -168,18 +167,17 @@ class _RiwayatDeliverySheetState extends State<RiwayatDeliverySheet> {
                 child: widget.customerUser == null
                     ? _buildLoginPrompt()
                     : _loading
-                        ? const Center(child: CircularProgressIndicator())
-                        : _orders.isEmpty
-                            ? _buildEmptyState()
-                            : ListView.separated(
-                                controller: scrollController,
-                                padding: const EdgeInsets.all(16),
-                                itemCount: _orders.length,
-                                separatorBuilder: (_, _) =>
-                                    const SizedBox(height: 12),
-                                itemBuilder: (_, index) =>
-                                    _buildOrderCard(_orders[index]),
-                              ),
+                    ? const Center(child: CircularProgressIndicator())
+                    : _orders.isEmpty
+                    ? _buildEmptyState()
+                    : ListView.separated(
+                        controller: scrollController,
+                        padding: const EdgeInsets.all(16),
+                        itemCount: _orders.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
+                        itemBuilder: (_, index) =>
+                            _buildOrderCard(_orders[index]),
+                      ),
               ),
             ],
           ),
@@ -227,8 +225,10 @@ class _RiwayatDeliverySheetState extends State<RiwayatDeliverySheet> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.maroon,
                 foregroundColor: AppColors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -316,8 +316,10 @@ class _RiwayatDeliverySheetState extends State<RiwayatDeliverySheet> {
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(20),

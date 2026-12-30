@@ -23,11 +23,14 @@ class MenuDetailSheet extends StatefulWidget {
 
 class _MenuDetailSheetState extends State<MenuDetailSheet> {
   int _jumlah = 1;
+  int _imagePage = 0;
+  final _imageController = PageController();
   final _catatanController = TextEditingController();
 
   @override
   void dispose() {
     _catatanController.dispose();
+    _imageController.dispose();
     super.dispose();
   }
 
@@ -75,21 +78,59 @@ class _MenuDetailSheetState extends State<MenuDetailSheet> {
           Stack(
             children: [
               ClipRRect(
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(24)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(24),
+                ),
                 child: Container(
-                  height: 180,
+                  height: 225,
                   width: double.infinity,
                   color: AppColors.maroonSoft,
-                  child: (widget.menu.gambarUrl != null &&
-                          widget.menu.gambarUrl!.isNotEmpty)
-                      ? MenuImageWidget(
-                          imageUrl: widget.menu.gambarUrl,
-                          width: double.infinity,
-                          height: 180,
-                          placeholderIconSize: 48,
-                        )
-                      : _imagePlaceholder(),
+                  child: widget.menu.imageUrls.isEmpty
+                      ? _imagePlaceholder()
+                      : Stack(
+                          children: [
+                            PageView.builder(
+                              controller: _imageController,
+                              itemCount: widget.menu.imageUrls.length,
+                              onPageChanged: (page) =>
+                                  setState(() => _imagePage = page),
+                              itemBuilder: (_, index) => MenuImageWidget(
+                                imageUrl: widget.menu.imageUrls[index],
+                                width: double.infinity,
+                                height: 225,
+                                fit: BoxFit.contain,
+                                placeholderIconSize: 48,
+                              ),
+                            ),
+                            if (widget.menu.imageUrls.length > 1)
+                              Positioned(
+                                bottom: 10,
+                                left: 0,
+                                right: 0,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: List.generate(
+                                    widget.menu.imageUrls.length,
+                                    (index) => Container(
+                                      width: _imagePage == index ? 18 : 7,
+                                      height: 7,
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: _imagePage == index
+                                            ? AppColors.maroon
+                                            : AppColors.white.withValues(
+                                                alpha: 0.85,
+                                              ),
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                 ),
               ),
               Positioned(
@@ -144,6 +185,17 @@ class _MenuDetailSheetState extends State<MenuDetailSheet> {
                     ],
                   ),
                   const SizedBox(height: 16),
+                  if (widget.menu.deskripsi.trim().isNotEmpty) ...[
+                    Text(
+                      widget.menu.deskripsi,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.45,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   const Text(
                     'Catatan Tambahan (Opsional)',
                     style: TextStyle(

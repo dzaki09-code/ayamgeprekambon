@@ -12,6 +12,9 @@ class DetailPesananModel {
   final String catatan;
   final int hargaSatuan;
   final int subtotal;
+  final String? gambarUrl;
+  final String? gambarUrl2;
+  final String? gambarUrl3;
 
   DetailPesananModel({
     this.id,
@@ -26,7 +29,16 @@ class DetailPesananModel {
     this.catatan = '',
     required this.hargaSatuan,
     required this.subtotal,
+    this.gambarUrl,
+    this.gambarUrl2,
+    this.gambarUrl3,
   });
+
+  List<String> get imageUrls => [gambarUrl, gambarUrl2, gambarUrl3]
+      .whereType<String>()
+      .map((url) => url.trim())
+      .where((url) => url.isNotEmpty)
+      .toList();
 
   Map<String, dynamic> toMap() {
     return {
@@ -62,6 +74,9 @@ class DetailPesananModel {
 
   /// Mengubah data JSON dari tabel `detail_pesanan` Supabase.
   factory DetailPesananModel.fromSupabase(Map<String, dynamic> map) {
+    final menu = map['menu'] is Map<String, dynamic>
+        ? map['menu'] as Map<String, dynamic>
+        : null;
     return DetailPesananModel(
       id: (map['id'] as num?)?.toInt(),
       pesananId: (map['pesanan_id'] as num?)?.toInt() ?? 0,
@@ -75,6 +90,9 @@ class DetailPesananModel {
       catatan: (map['catatan'] as String?) ?? '',
       hargaSatuan: (map['harga_satuan'] as num?)?.toInt() ?? 0,
       subtotal: (map['subtotal'] as num?)?.toInt() ?? 0,
+      gambarUrl: menu?['gambar_url'] as String?,
+      gambarUrl2: menu?['gambar_url_2'] as String?,
+      gambarUrl3: menu?['gambar_url_3'] as String?,
     );
   }
 }

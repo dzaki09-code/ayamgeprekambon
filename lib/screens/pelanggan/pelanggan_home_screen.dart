@@ -69,7 +69,9 @@ class _PelangganHomeScreenState extends State<PelangganHomeScreen> {
       }
     });
 
-    _tokoSub = SupabaseService.instance.streamStoreSettings().listen((settings) {
+    _tokoSub = SupabaseService.instance.streamStoreSettings().listen((
+      settings,
+    ) {
       if (mounted) {
         setState(() => _storeSettings = settings);
       }
@@ -97,8 +99,7 @@ class _PelangganHomeScreenState extends State<PelangganHomeScreen> {
   }
 
   Future<void> _loadCustomerProfile() async {
-    final profile =
-        await SupabaseService.instance.getCurrentCustomerProfile();
+    final profile = await SupabaseService.instance.getCurrentCustomerProfile();
     if (mounted) {
       setState(() => _customerUser = profile);
     }
@@ -138,7 +139,9 @@ class _PelangganHomeScreenState extends State<PelangganHomeScreen> {
       final idx = _cart.indexWhere((i) => i.cartKey == newItem.cartKey);
       if (idx != -1) {
         final existing = _cart[idx];
-        _cart[idx] = existing.copyWith(jumlah: existing.jumlah + newItem.jumlah);
+        _cart[idx] = existing.copyWith(
+          jumlah: existing.jumlah + newItem.jumlah,
+        );
       } else {
         _cart.add(newItem);
       }
@@ -192,10 +195,7 @@ class _PelangganHomeScreenState extends State<PelangganHomeScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => MenuDetailSheet(
-        menu: menu,
-        onAddToCart: _addToCart,
-      ),
+      builder: (_) => MenuDetailSheet(menu: menu, onAddToCart: _addToCart),
     );
   }
 
@@ -322,10 +322,7 @@ class _PelangganHomeScreenState extends State<PelangganHomeScreen> {
             const SizedBox(height: 6),
             const Text(
               'Pesanan Anda sedang diteruskan ke dapur.',
-              style: TextStyle(
-                fontSize: 12,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -387,8 +384,9 @@ class _PelangganHomeScreenState extends State<PelangganHomeScreen> {
                                   color: AppColors.dangerSoft,
                                   borderRadius: BorderRadius.circular(14),
                                   border: Border.all(
-                                    color:
-                                        AppColors.danger.withValues(alpha: 0.35),
+                                    color: AppColors.danger.withValues(
+                                      alpha: 0.35,
+                                    ),
                                   ),
                                 ),
                                 child: const Row(
@@ -569,8 +567,10 @@ class _PelangganHomeScreenState extends State<PelangganHomeScreen> {
                 ),
               ],
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.maroonSoft,
                   borderRadius: BorderRadius.circular(20),
@@ -598,18 +598,18 @@ class _PelangganHomeScreenState extends State<PelangganHomeScreen> {
             ),
           if (_customerUser == null)
             IconButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                AppRoutes.fadeSlide(const LoginScreen()),
-              );
-            },
-            icon: const Icon(
-              Icons.admin_panel_settings_outlined,
-              color: AppColors.textSecondary,
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  AppRoutes.fadeSlide(const LoginScreen()),
+                );
+              },
+              icon: const Icon(
+                Icons.admin_panel_settings_outlined,
+                color: AppColors.textSecondary,
+              ),
+              tooltip: 'Masuk Admin Toko',
             ),
-            tooltip: 'Masuk Admin Toko',
-          ),
         ],
       ),
     );
@@ -663,8 +663,10 @@ class _PelangganHomeScreenState extends State<PelangganHomeScreen> {
               onTap: _openRiwayatDelivery,
               borderRadius: BorderRadius.circular(10),
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.white.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(10),
