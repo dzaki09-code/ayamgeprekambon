@@ -73,16 +73,8 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
       text: menuEdit?.harga.toString() ?? '',
     );
     final initialUrl = menuEdit?.gambarUrl ?? '';
-    final initialUrl2 = menuEdit?.gambarUrl2 ?? '';
-    final initialUrl3 = menuEdit?.gambarUrl3 ?? '';
     final gambarUrlCtrl = TextEditingController(
       text: initialUrl.startsWith('data:') ? '' : initialUrl,
-    );
-    final gambarUrl2Ctrl = TextEditingController(
-      text: initialUrl2.startsWith('data:') ? '' : initialUrl2,
-    );
-    final gambarUrl3Ctrl = TextEditingController(
-      text: initialUrl3.startsWith('data:') ? '' : initialUrl3,
     );
     String kategori = _kategoriList.contains(menuEdit?.kategori)
         ? menuEdit!.kategori
@@ -91,13 +83,7 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
     bool tersedia = menuEdit?.tersedia ?? true;
     XFile? pickedImage;
     Uint8List? previewBytes;
-    XFile? pickedImage2;
-    Uint8List? previewBytes2;
-    XFile? pickedImage3;
-    Uint8List? previewBytes3;
     bool hapusFoto = false;
-    bool hapusFoto2 = false;
-    bool hapusFoto3 = false;
     bool sedangSimpan = false;
 
     final simpan = await showDialog<bool>(
@@ -120,145 +106,11 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
             });
           }
 
-          Future<void> pilihFotoExtra(int slot) async {
-            final XFile? file = await ImagePicker().pickImage(
-              source: ImageSource.gallery,
-              imageQuality: 80,
-              maxWidth: 1024,
-            );
-            if (file == null) return;
-            final bytes = await file.readAsBytes();
-            setDialogState(() {
-              if (slot == 2) {
-                pickedImage2 = file;
-                previewBytes2 = bytes;
-                hapusFoto2 = false;
-              } else {
-                pickedImage3 = file;
-                previewBytes3 = bytes;
-                hapusFoto3 = false;
-              }
-            });
-          }
-
           final String currentPreviewUrl = hapusFoto
               ? ''
               : (gambarUrlCtrl.text.trim().isNotEmpty
                     ? gambarUrlCtrl.text.trim()
                     : (menuEdit?.gambarUrl ?? ''));
-
-          Widget buildExtraSlot(int slot) {
-            final picked = slot == 2 ? pickedImage2 : pickedImage3;
-            final bytes = slot == 2 ? previewBytes2 : previewBytes3;
-            final ctrl = slot == 2 ? gambarUrl2Ctrl : gambarUrl3Ctrl;
-            final deleted = slot == 2 ? hapusFoto2 : hapusFoto3;
-            final existing = slot == 2
-                ? (menuEdit?.gambarUrl2 ?? '')
-                : (menuEdit?.gambarUrl3 ?? '');
-            final current = deleted
-                ? ''
-                : (ctrl.text.trim().isNotEmpty ? ctrl.text.trim() : existing);
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 12),
-                Text(
-                  'Foto Menu $slot (Opsional)',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  width: double.infinity,
-                  height: 90,
-                  decoration: BoxDecoration(
-                    color: AppColors.inputFill,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: bytes != null
-                      ? Image.memory(bytes, fit: BoxFit.contain)
-                      : picked != null
-                      ? const Center(
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : current.isNotEmpty
-                      ? MenuImageWidget(
-                          imageUrl: current,
-                          fit: BoxFit.contain,
-                          placeholderIconSize: 28,
-                        )
-                      : const Center(
-                          child: Icon(
-                            Icons.add_photo_alternate_outlined,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => pilihFotoExtra(slot),
-                        icon: const Icon(
-                          Icons.photo_library_outlined,
-                          size: 16,
-                        ),
-                        label: const Text(
-                          'Galeri',
-                          style: TextStyle(fontSize: 12),
-                        ),
-                      ),
-                    ),
-                    if (bytes != null || current.isNotEmpty) ...[
-                      const SizedBox(width: 8),
-                      IconButton(
-                        onPressed: () {
-                          setDialogState(() {
-                            if (slot == 2) {
-                              pickedImage2 = null;
-                              previewBytes2 = null;
-                              gambarUrl2Ctrl.clear();
-                              hapusFoto2 = true;
-                            } else {
-                              pickedImage3 = null;
-                              previewBytes3 = null;
-                              gambarUrl3Ctrl.clear();
-                              hapusFoto3 = true;
-                            }
-                          });
-                        },
-                        icon: const Icon(
-                          Icons.delete_outline,
-                          color: AppColors.danger,
-                        ),
-                        tooltip: 'Hapus Foto $slot',
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: ctrl,
-                  onChanged: (_) => setDialogState(() {
-                    if (slot == 2) {
-                      hapusFoto2 = false;
-                    } else {
-                      hapusFoto3 = false;
-                    }
-                  }),
-                  decoration: InputDecoration(
-                    hintText: 'URL foto $slot (opsional)',
-                  ),
-                ),
-              ],
-            );
-          }
 
           return AlertDialog(
             insetPadding: const EdgeInsets.symmetric(
@@ -399,8 +251,6 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    buildExtraSlot(2),
-                    buildExtraSlot(3),
                     const SizedBox(height: 10),
                     const Text(
                       'URL Gambar Manual (Opsional)',
@@ -537,28 +387,6 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
                                     .isNotEmpty) {
                                   gambarUrl = gambarUrlCtrl.text.trim();
                                 }
-                                String? gambarUrl2 = hapusFoto2
-                                    ? null
-                                    : menuEdit?.gambarUrl2;
-                                if (pickedImage2 != null) {
-                                  gambarUrl2 = await SupabaseService.instance
-                                      .uploadMenuImage(pickedImage2!);
-                                } else if (gambarUrl2Ctrl.text
-                                    .trim()
-                                    .isNotEmpty) {
-                                  gambarUrl2 = gambarUrl2Ctrl.text.trim();
-                                }
-                                String? gambarUrl3 = hapusFoto3
-                                    ? null
-                                    : menuEdit?.gambarUrl3;
-                                if (pickedImage3 != null) {
-                                  gambarUrl3 = await SupabaseService.instance
-                                      .uploadMenuImage(pickedImage3!);
-                                } else if (gambarUrl3Ctrl.text
-                                    .trim()
-                                    .isNotEmpty) {
-                                  gambarUrl3 = gambarUrl3Ctrl.text.trim();
-                                }
                                 final int harga =
                                     int.tryParse(hargaCtrl.text.trim()) ??
                                     15000;
@@ -575,8 +403,6 @@ class _KelolaMenuScreenState extends State<KelolaMenuScreen> {
                                   isTerlaris: isTerlaris,
                                   rating: menuEdit?.rating ?? 4.8,
                                   gambarUrl: gambarUrl,
-                                  gambarUrl2: gambarUrl2,
-                                  gambarUrl3: gambarUrl3,
                                 );
 
                                 if (menuEdit == null) {

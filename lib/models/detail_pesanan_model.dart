@@ -13,8 +13,6 @@ class DetailPesananModel {
   final int hargaSatuan;
   final int subtotal;
   final String? gambarUrl;
-  final String? gambarUrl2;
-  final String? gambarUrl3;
 
   DetailPesananModel({
     this.id,
@@ -30,15 +28,7 @@ class DetailPesananModel {
     required this.hargaSatuan,
     required this.subtotal,
     this.gambarUrl,
-    this.gambarUrl2,
-    this.gambarUrl3,
   });
-
-  List<String> get imageUrls => [gambarUrl, gambarUrl2, gambarUrl3]
-      .whereType<String>()
-      .map((url) => url.trim())
-      .where((url) => url.isNotEmpty)
-      .toList();
 
   Map<String, dynamic> toMap() {
     return {
@@ -91,8 +81,6 @@ class DetailPesananModel {
       hargaSatuan: (map['harga_satuan'] as num?)?.toInt() ?? 0,
       subtotal: (map['subtotal'] as num?)?.toInt() ?? 0,
       gambarUrl: menu?['gambar_url'] as String?,
-      gambarUrl2: menu?['gambar_url_2'] as String?,
-      gambarUrl3: menu?['gambar_url_3'] as String?,
     );
   }
 }

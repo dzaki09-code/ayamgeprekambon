@@ -11,8 +11,6 @@ class MenuModel {
   final bool isTerlaris;
   final double rating;
   final String? gambarUrl;
-  final String? gambarUrl2;
-  final String? gambarUrl3;
 
   MenuModel({
     this.id,
@@ -26,15 +24,7 @@ class MenuModel {
     this.isTerlaris = false,
     this.rating = 4.8,
     this.gambarUrl,
-    this.gambarUrl2,
-    this.gambarUrl3,
   });
-
-  List<String> get imageUrls => [gambarUrl, gambarUrl2, gambarUrl3]
-      .whereType<String>()
-      .map((url) => url.trim())
-      .where((url) => url.isNotEmpty)
-      .toList();
 
   /// Mengubah objek MenuModel menjadi Map untuk disimpan ke SQLite.
   Map<String, dynamic> toMap() {
@@ -49,6 +39,7 @@ class MenuModel {
       'tersedia': tersedia ? 1 : 0,
       'is_terlaris': isTerlaris ? 1 : 0,
       'rating': rating,
+      'gambar_url': gambarUrl,
     };
   }
 
@@ -66,8 +57,6 @@ class MenuModel {
       isTerlaris: (map['is_terlaris'] as int) == 1,
       rating: (map['rating'] as num).toDouble(),
       gambarUrl: map['gambar_url'] as String?,
-      gambarUrl2: map['gambar_url_2'] as String?,
-      gambarUrl3: map['gambar_url_3'] as String?,
     );
   }
 
@@ -84,8 +73,6 @@ class MenuModel {
       'is_terlaris': isTerlaris,
       'rating': rating,
       'gambar_url': gambarUrl,
-      'gambar_url_2': gambarUrl2,
-      'gambar_url_3': gambarUrl3,
     };
   }
 
@@ -103,8 +90,6 @@ class MenuModel {
       isTerlaris: (map['is_terlaris'] as bool?) ?? false,
       rating: (map['rating'] as num?)?.toDouble() ?? 4.8,
       gambarUrl: map['gambar_url'] as String?,
-      gambarUrl2: map['gambar_url_2'] as String?,
-      gambarUrl3: map['gambar_url_3'] as String?,
     );
   }
 }
